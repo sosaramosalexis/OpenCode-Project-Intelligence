@@ -16,6 +16,18 @@ These instructions are the lightweight, always-relevant entry point. Keep this f
 
 If the reference repository or a required file cannot be accessed, state the limitation and continue only with available evidence.
 
+### Direct adoption trigger
+
+When the user asks to create, initialize, organize, restructure, or standardize a project using this repository (or provides this repository as the project's standard):
+
+- Treat that request as authorization to apply the template workflow, not merely to explain or summarize it.
+- Automatically load this skill and the minimum relevant reference documents; do not ask the user to repeat the setup instructions.
+- Inspect the target project first, then adapt and implement the appropriate structure, instructions, and project knowledge.
+- Do not make the user perform a separate "read the template" step followed by a second "now apply it" step. Reading the relevant guidance is part of doing the requested work.
+- Ask only when an essential project decision is missing or an action crosses the safety/authorization boundaries below.
+
+The user still needs to identify this reference repository at least once in a new project unless it has already been configured in that agent's global instructions or installed locally.
+
 ## Context-efficiency rules
 
 - Retrieve information progressively: index first, relevant summary second, source files only when needed.
