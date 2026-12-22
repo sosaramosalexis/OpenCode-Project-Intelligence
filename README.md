@@ -87,20 +87,20 @@ The CLI is an early foundation, not the complete product. See the roadmap before
 
 ## Using this as a template
 
-When starting or maintaining another project, an agent can consult this repository first and apply its principles. Adapt the structure rather than copying it blindly. Preserve existing architecture and conventions unless a deliberate, approved change is needed.
+When starting or maintaining another project, use this repository as an operating standard. The agent should **not** read every document on every task. It should start with the concise `AGENTS.md`, then use the `project-intelligence` skill and the context reading map to retrieve only task-relevant guidance. Adapt the structure rather than copying it blindly. Preserve existing architecture and conventions unless a deliberate, approved change is needed.
 
 ## Using this with OpenCode (or another coding agent)
 
-When you want an agent to apply this standard to a different repository, give it the reference URL and explicitly ask it to follow the template adoption workflow in this repository's `AGENTS.md`.
+When you want an agent to apply this standard to a different repository, give it the reference URL and ask it to follow the workflow in `AGENTS.md`. In OpenCode, the repository also provides an on-demand skill at `.opencode/skills/project-intelligence/SKILL.md`; its short description is discoverable without loading the full workflow.
 
 Recommended instruction to paste into OpenCode:
 
 ```text
 Use https://github.com/sosaramosalexis/OpenCode-Project-Intelligence as the project-intelligence standard for the repository we are working on.
 
-Read the reference repository's core documentation before making changes:
-README.md, AGENTS.md, PROJECT-SPEC.md, docs/ARCHITECTURE.md,
-docs/DESIGN-DECISIONS.md, docs/ROADMAP.md, and docs/DEVELOPMENT.md.
+Start with AGENTS.md and README.md. Do not read every reference document by default.
+Load the project-intelligence skill if available, or follow docs/CONTEXT-STRATEGY.md.
+Read only the reference documents relevant to the current task.
 
 Do not just summarize the reference. Apply its relevant principles to the current project:
 - inspect the existing project and its instructions first;
@@ -116,7 +116,7 @@ Adapt the template to this project's actual technologies and needs. Do not force
 If you cannot access the reference repository or a required document, say exactly what was unavailable; do not claim to have read it.
 ```
 
-**Automation boundary:** These instructions tell the agent how to apply the standard when it is asked to consult this repository. Merely mentioning or linking a GitHub URL does not guarantee that every agent will automatically fetch every file. OpenCode must be given access to the reference repository (through its available Git/GitHub/browser tools or a local clone) and the instruction above. For repeatable automatic behavior, copy/adapt the relevant `AGENTS.md` rules into the target repository or configure that repository's agent instructions to reference this standard.
+**Automation boundary:** A URL alone does not guarantee that every agent can access the repository. OpenCode must have network access or a local clone. For repeatable behavior, copy/adapt the concise rules into the target repository's `AGENTS.md`, or configure local instructions. The skill is an OpenCode optimization; other agents can follow the same workflow through the context reading map.
 
 ## Safety and privacy
 
