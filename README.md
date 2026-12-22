@@ -93,28 +93,13 @@ When starting or maintaining another project, use this repository as an operatin
 
 When you want an agent to apply this standard to a different repository, give it the reference URL and ask it to follow the workflow in `AGENTS.md`. In OpenCode, the repository also provides an on-demand skill at `.opencode/skills/project-intelligence/SKILL.md`; its short description is discoverable without loading the full workflow.
 
-Recommended instruction to paste into OpenCode:
+Recommended one-line instruction to use in OpenCode:
 
 ```text
-Use https://github.com/sosaramosalexis/OpenCode-Project-Intelligence as the project-intelligence standard for the repository we are working on.
-
-Start with AGENTS.md and README.md. Do not read every reference document by default.
-Load the project-intelligence skill if available, or follow docs/CONTEXT-STRATEGY.md.
-Read only the reference documents relevant to the current task.
-
-Do not just summarize the reference. Apply its relevant principles to the current project:
-- inspect the existing project and its instructions first;
-- preserve its implementation, architecture, and useful documentation;
-- establish concise, evidence-based project knowledge;
-- avoid repeating research and loading irrelevant context;
-- prefer deterministic tools for inventories and other factual analysis;
-- make work incremental and keep documentation synchronized;
-- execute safe, authorized tasks instead of stopping at recommendations.
-
-Adapt the template to this project's actual technologies and needs. Do not force the reference repository's folder layout or Python stack onto it. Begin with read-only inspection, then present a concise plan. Proceed with safe, reversible work that is clearly within the request. Ask before destructive, irreversible, externally visible, or security-sensitive actions. Verify the result and report what changed and what remains.
-
-If you cannot access the reference repository or a required document, say exactly what was unavailable; do not claim to have read it.
+Apply the OpenCode Project Intelligence template in https://github.com/sosaramosalexis/OpenCode-Project-Intelligence to this project. Read its relevant instructions and skill, then inspect and implement the appropriate project structure without asking me to repeat the workflow.
 ```
+
+The template's `AGENTS.md` defines the rest of the workflow. Reading the guidance and applying it are one task; you do not need to issue a separate "read it" command and then a second "implement it" command.
 
 **Automation boundary:** A URL alone does not guarantee that every agent can access the repository. OpenCode must have network access or a local clone. For repeatable behavior, copy/adapt the concise rules into the target repository's `AGENTS.md`, or configure local instructions. The skill is an OpenCode optimization; other agents can follow the same workflow through the context reading map.
 
