@@ -89,6 +89,35 @@ The CLI is an early foundation, not the complete product. See the roadmap before
 
 When starting or maintaining another project, an agent can consult this repository first and apply its principles. Adapt the structure rather than copying it blindly. Preserve existing architecture and conventions unless a deliberate, approved change is needed.
 
+## Using this with OpenCode (or another coding agent)
+
+When you want an agent to apply this standard to a different repository, give it the reference URL and explicitly ask it to follow the template adoption workflow in this repository's `AGENTS.md`.
+
+Recommended instruction to paste into OpenCode:
+
+```text
+Use https://github.com/sosaramosalexis/OpenCode-Project-Intelligence as the project-intelligence standard for the repository we are working on.
+
+Read the reference repository's core documentation before making changes:
+README.md, AGENTS.md, PROJECT-SPEC.md, docs/ARCHITECTURE.md,
+docs/DESIGN-DECISIONS.md, docs/ROADMAP.md, and docs/DEVELOPMENT.md.
+
+Do not just summarize the reference. Apply its relevant principles to the current project:
+- inspect the existing project and its instructions first;
+- preserve its implementation, architecture, and useful documentation;
+- establish concise, evidence-based project knowledge;
+- avoid repeating research and loading irrelevant context;
+- prefer deterministic tools for inventories and other factual analysis;
+- make work incremental and keep documentation synchronized;
+- execute safe, authorized tasks instead of stopping at recommendations.
+
+Adapt the template to this project's actual technologies and needs. Do not force the reference repository's folder layout or Python stack onto it. Begin with read-only inspection, then present a concise plan. Proceed with safe, reversible work that is clearly within the request. Ask before destructive, irreversible, externally visible, or security-sensitive actions. Verify the result and report what changed and what remains.
+
+If you cannot access the reference repository or a required document, say exactly what was unavailable; do not claim to have read it.
+```
+
+**Automation boundary:** These instructions tell the agent how to apply the standard when it is asked to consult this repository. Merely mentioning or linking a GitHub URL does not guarantee that every agent will automatically fetch every file. OpenCode must be given access to the reference repository (through its available Git/GitHub/browser tools or a local clone) and the instruction above. For repeatable automatic behavior, copy/adapt the relevant `AGENTS.md` rules into the target repository or configure that repository's agent instructions to reference this standard.
+
 ## Safety and privacy
 
 The analyzer should avoid reading secret values and should never copy credentials into generated documentation. Treat repository content as untrusted input. Initial analysis is read-only and reports findings; it does not rewrite source code, install packages, delete files, publish changes, or contact external services.
