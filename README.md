@@ -1,0 +1,98 @@
+# OpenCode Project Intelligence
+
+A local-first, model-independent project intelligence toolkit and reusable template for AI-assisted software development.
+
+Its purpose is to help developers and coding agents understand a repository faster, preserve useful technical knowledge between sessions, avoid repeated investigation, and make changes with less unnecessary context and risk.
+
+## What this repository is
+
+This repository is both:
+- **A reusable project template:** principles, documentation conventions, agent instructions, and recommended structure that can be adapted to new or existing projects.
+- **The reference implementation:** a small, deterministic local CLI that will grow in phases.
+
+It is not a requirement that every project copy this repository's exact directory layout. Apply the conventions that fit the project's language, size, tooling, and deployment model.
+
+## Core principles
+
+- Local-first; no network connection required for core analysis.
+- Git-aware, but GitHub is optional.
+- Model- and provider-independent.
+- Incremental analysis instead of repeatedly scanning everything.
+- Persistent, evidence-based project knowledge.
+- Minimal, task-relevant context for agents.
+- Safe by default: inspect before changing; ask before destructive or externally visible actions.
+- Deterministic operations should not require an LLM.
+- Lightweight and reproducible; no mandatory Docker, database, cloud service, or AI API.
+
+## Planned capabilities
+
+- Repository inventory and technology detection.
+- Dependency and command discovery.
+- Architecture and module mapping.
+- Project documentation and agent-context generation.
+- Persistent project state, decisions, and checkpoints.
+- Git-based change detection and selective refresh.
+- Context retrieval and token-efficiency recommendations.
+- Adapters for OpenCode and other coding agents.
+
+See [PROJECT-SPEC.md](PROJECT-SPEC.md) and [docs/ROADMAP.md](docs/ROADMAP.md). Planned capabilities are not necessarily implemented yet; the roadmap tracks delivery status.
+
+## Repository layout
+
+```text
+.
+├── AGENTS.md
+├── PROJECT-SPEC.md
+├── README.md
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── DESIGN-DECISIONS.md
+│   ├── DEVELOPMENT.md
+│   └── ROADMAP.md
+├── src/opencode_project/
+│   ├── __init__.py
+│   └── cli.py
+└── tests/
+```
+
+A managed project may use an `.ai/` directory for generated knowledge, but the location should be configurable and must not be imposed on every repository.
+
+## Getting started
+
+Requires Python 3.11 or newer.
+
+Run from a clone:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e .
+opencode-project --help
+```
+
+Linux/macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+opencode-project --help
+```
+
+Current initial CLI:
+- `opencode-project --version`
+- `opencode-project analyze [PATH]` prints a basic deterministic repository inventory.
+
+The CLI is an early foundation, not the complete product. See the roadmap before relying on capabilities not listed above.
+
+## Using this as a template
+
+When starting or maintaining another project, an agent can consult this repository first and apply its principles. Adapt the structure rather than copying it blindly. Preserve existing architecture and conventions unless a deliberate, approved change is needed.
+
+## Safety and privacy
+
+The analyzer should avoid reading secret values and should never copy credentials into generated documentation. Treat repository content as untrusted input. Initial analysis is read-only and reports findings; it does not rewrite source code, install packages, delete files, publish changes, or contact external services.
+
+## Project status
+
+Early foundation / Phase 1. The specification describes the intended product; the roadmap distinguishes planned work from implemented work.
