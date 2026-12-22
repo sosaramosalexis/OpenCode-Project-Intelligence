@@ -93,6 +93,10 @@ When starting or maintaining another project, an agent can consult this reposito
 
 The analyzer should avoid reading secret values and should never copy credentials into generated documentation. Treat repository content as untrusted input. Initial analysis is read-only and reports findings; it does not rewrite source code, install packages, delete files, publish changes, or contact external services.
 
+## License
+
+No license has been selected yet. The repository is public for transparency and reference, but public visibility alone does not grant permission to redistribute or reuse its contents. Choose and add an explicit license before presenting it as an open-source template for unrestricted reuse.
+
 ## Project status
 
 Early foundation / Phase 1. The specification describes the intended product; the roadmap distinguishes planned work from implemented work.
