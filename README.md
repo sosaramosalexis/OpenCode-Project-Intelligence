@@ -35,7 +35,7 @@ It is not a requirement that every project copy this repository's exact director
 - Context retrieval and token-efficiency recommendations.
 - Adapters for OpenCode and other coding agents.
 
-See [PROJECT-SPEC.md](PROJECT-SPEC.md) and [docs/ROADMAP.md](docs/ROADMAP.md). Planned capabilities are not necessarily implemented yet; the roadmap tracks delivery status.
+See [PROJECT-SPEC.md](PROJECT-SPEC.md) and [docs/ROADMAP.md](docs/ROADMAP.md). Planned capabilities are not necessarily implemented yet; the roadmap tracks delivery status. See [docs/IMPLEMENTATION-BOUNDARIES.md](docs/IMPLEMENTATION-BOUNDARIES.md) for what belongs in GitHub versus the local runtime and the planned engine implementation order.
 
 ## Repository layout
 
