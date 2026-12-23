@@ -194,7 +194,7 @@ function App() {
         </article>)}</div>
       }
 
-      <footer><span>Project Hub 0.2.0 · Local-first</span><span>Workspace detection and per-project mode switching are implemented; other modules are added only when functional.</span></footer>
+      <footer><span>Project Hub · Local-first</span><span>Workspace detection and per-project mode switching are implemented; other modules are added only when functional.</span></footer>
     </main>
   );
 }
