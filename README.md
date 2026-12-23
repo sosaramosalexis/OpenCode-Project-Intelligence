@@ -35,4 +35,4 @@ The Project Intelligence Skill and conventions remain reusable across all reposi
 
 ## Current status
 
-Planning and product foundation. The specifications and staged roadmap are written; the Hub application has not yet been implemented.
+The product foundation and Tauri technology decision are documented. An initial desktop application implementation is committed under `apps/project-hub/`, with project registration, persistent local registry, folder opening, relinking, and safe unregister. Native builds and Windows/Ubuntu runtime verification remain pending. Git synchronization, task execution, builds, activity history, and self-update are still planned.
