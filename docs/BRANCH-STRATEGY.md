@@ -35,3 +35,7 @@ Gaming is based on Projects so it can reuse the Hub. Generic capabilities are im
 ## Product rule
 
 One Universal Project Hub, multiple domain extensions. The dashboard and generic repository operations must not be duplicated for Gaming.
+
+## Unified Hub clarification (2026-12-23)
+
+The branches are development lanes, not separate dashboard products. `projects` owns the single shared Hub shell and generic services. `gaming` adds Gaming modules and Forge adapters to that same application and must not duplicate the shell or shared services. The workspace-mode and module contract is documented in [MODULAR-WORKSPACE-ARCHITECTURE.md](MODULAR-WORKSPACE-ARCHITECTURE.md).
