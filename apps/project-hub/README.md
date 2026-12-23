@@ -48,3 +48,13 @@ The first build must be validated on Windows and Ubuntu. This source commit alon
 The dashboard includes an implemented Git workflow for registered repositories: clone, status, branch/upstream and ahead/behind inspection, staged/unstaged diffs, recent history, fetch, fast-forward-only pull, push, local branch create/switch, stage/unstage, and commit. Git uses the system installation and existing Git Credential Manager or SSH agent. Pull and branch switching are blocked when the working tree is dirty. Push, stage, unstage, commit, pull, and clone are explicit user actions.
 
 The Git backend and tests are committed, but they have not yet been compiled or executed in this environment. Do not treat the Git checkpoint as accepted until cargo tests, frontend build, Tauri runtime, and local bare-remote acceptance tests pass.
+
+## Verification
+
+From the apps/project-hub directory:
+
+- npm run build — TypeScript check and Vite production build.
+- npm run test:rust — Rust unit and local bare-remote integration tests.
+- npm run check — runs both checks.
+
+These commands have been added but have not yet been executed against a Windows or Ubuntu host in this work session.
