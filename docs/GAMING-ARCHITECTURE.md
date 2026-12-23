@@ -95,3 +95,8 @@ Record observed behavior and test results. Treat user-provided reference footage
 The inherited Universal Project Hub application lives in `apps/project-hub/` and uses the stack selected in [ADR-001](decisions/ADR-001-desktop-technology.md): Tauri 2, React, TypeScript, Vite, and a Rust backend. Gaming must extend this application through a Godot-specific module rather than creating a separate dashboard or duplicating its project registry/Git/task services.
 
 The current shared Hub source implements local project registration, listing, folder opening, relinking, and unregistering without deleting source files. Its native build and target-machine validation are still pending. Do not describe Git synchronization, task execution, Hub updating, or Godot management as implemented until their checkpoints are delivered.
+
+
+## Unified Hub workspace mode
+
+Gaming is a workspace mode and module family inside the single Universal Project Hub application, not a separate dashboard. The shared shell owns project selection, mode switching, project registry, Git, task execution, builds, activity, settings, and updater. The active project can be classified automatically or assigned a persisted user override. Gaming contributes Godot and Forge modules through the shared module contract in [MODULAR-WORKSPACE-ARCHITECTURE.md](MODULAR-WORKSPACE-ARCHITECTURE.md). The shared app source now includes Godot root-marker detection (`project.godot`) and a per-project General/Gaming/Auto mode switcher; native build/runtime validation is still pending.
