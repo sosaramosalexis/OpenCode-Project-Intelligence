@@ -35,4 +35,4 @@ No placeholder menus, fake item libraries, simulated engine installation, or non
 
 ## Current status
 
-Planning and product foundation. Godot manager, project generator, Forge framework, and reference game have not yet been implemented.
+The Gaming product foundation is documented and inherits the initial Universal Project Hub source under `apps/project-hub/` (local project registration and workspace actions). Native build/runtime verification is pending. Godot engine management, project generation, Forge framework, and reference game have not yet been implemented.
