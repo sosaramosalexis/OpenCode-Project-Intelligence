@@ -42,6 +42,24 @@ For every checkpoint, record:
 - Reviewed current official Tauri architecture, command bridge, shell security scope, updater signing, and platform prerequisites.
 - No application runtime has been built or tested on the user's machines yet; platform validation remains open.
 
+## P1 implementation progress — 2026-12-23
+
+Implemented in `apps/project-hub/`:
+- Tauri 2 + React + TypeScript + Vite application source and desktop configuration.
+- Native folder selection.
+- Per-user versioned JSON project registry.
+- Register/list project folders, open folder, relink moved folder, and unregister without deleting files.
+- Duplicate-folder and invalid-directory checks.
+- Initial Rust unit tests for project naming and registry serialization/schema handling.
+
+Not yet verified:
+- Rust compilation and test execution.
+- Frontend dependency installation and production build.
+- Native application packaging and launch on Windows and Ubuntu.
+- Real multi-project persistence/relink workflow on a target machine.
+
+The UI deliberately does not expose Git, task-runner, build, or updater controls until those features are implemented in later checkpoints.
+
 ## Change discipline
 
 Never mark an item complete based only on documentation or an intended design. Implementation checkboxes require code and relevant test evidence. Keep this file current at the end of each meaningful checkpoint.
