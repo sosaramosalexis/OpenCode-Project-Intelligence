@@ -93,3 +93,7 @@ Use Tauri 2 + React + TypeScript + Vite with a Rust backend, as recorded in [ADR
 ## Definition of done
 
 The Hub is not considered functional until a user can install it, register or clone a real repository, safely synchronize changes, run a real configured task, inspect results, and update the Hub itself. Every visible action must be implemented, tested, and connected to the real operation. No placeholder controls or simulated data are acceptable.
+
+## Unified workspace architecture
+
+The product is one desktop application with one shared dashboard shell. The active project's type determines its workspace mode: General for ordinary repositories and Gaming for compatible game projects (initially Godot). The user can override the mode per project. Gaming adds Godot and Forge modules to the same shell; it does not create a second dashboard or duplicate Git, task, build, activity, settings, or updater services. See [docs/MODULAR-WORKSPACE-ARCHITECTURE.md](docs/MODULAR-WORKSPACE-ARCHITECTURE.md) for project classification, module contracts, Forge reuse boundaries, and branch responsibilities.
