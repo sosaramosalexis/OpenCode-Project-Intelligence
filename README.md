@@ -91,7 +91,7 @@ When starting or maintaining another project, use this repository as an operatin
 
 ## Using this with OpenCode (or another coding agent)
 
-When you want an agent to apply this standard to a different repository, give it the reference URL and ask it to follow the workflow in `AGENTS.md`. In OpenCode, the repository also provides an on-demand skill at `.opencode/skills/project-intelligence/SKILL.md`; its short description is discoverable without loading the full workflow.
+When you want an agent to apply this standard to a different repository, give it the reference URL and ask it to follow the workflow in `AGENTS.md`. In OpenCode, the repository provides an on-demand skill at `.opencode/skills/project-intelligence/SKILL.md`. The skill is self-contained: its supporting references live beside it, so it can be copied into OpenCode's global skills directory and reused across projects. See [Installing the Skill](docs/INSTALLING-SKILL.md) for Windows and Linux instructions.
 
 Recommended one-line instruction to use in OpenCode:
 
