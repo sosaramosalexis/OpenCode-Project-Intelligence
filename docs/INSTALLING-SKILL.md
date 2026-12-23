@@ -41,47 +41,29 @@ Installed entry point:
 
 ## Install globally on Ubuntu Desktop or Ubuntu Server
 
-The commands are identical for Ubuntu Desktop and Ubuntu Server. Run them as the Linux user who runs OpenCode; do not use `sudo` for the skill installation because it belongs in that user's home directory.
+The commands are identical for Ubuntu Desktop and Ubuntu Server. Run the installer as the Linux user who runs OpenCode. Do not use `sudo` to install the skill; it belongs in that user's home directory.
 
-Requirements: `curl` and `unzip`. If either is missing, install them first:
+### One-command installer
 
-```bash
-sudo apt-get update
-sudo apt-get install -y curl unzip
-```
-
-Download the latest `main` branch ZIP and install only the skill directory:
+The installer requires `curl` and `unzip`. If they are not already installed, install them first:
 
 ```bash
-set -eu
-
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
-
-curl -fsSL \
-  "https://github.com/sosaramosalexis/OpenCode-Project-Intelligence/archive/refs/heads/main.zip" \
-  -o "$work/repo.zip"
-
-unzip -q "$work/repo.zip" -d "$work"
-
-source="$work/OpenCode-Project-Intelligence-main/.opencode/skills/project-intelligence"
-dest="$HOME/.config/opencode/skills/project-intelligence"
-
-test -f "$source/SKILL.md"
-mkdir -p "$(dirname "$dest")"
-rm -rf "$dest"
-cp -a "$source" "$dest"
-
-printf 'Project Intelligence installed at %s\n' "$dest"
+sudo apt-get update && sudo apt-get install -y curl unzip
 ```
 
-Installed entry point:
+Then run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sosaramosalexis/OpenCode-Project-Intelligence/main/install.sh | bash
+```
+
+The script downloads the latest `main` branch archive, validates the Skill files, and installs the complete Skill (including references) into:
 
 ```text
-~/.config/opencode/skills/project-intelligence/SKILL.md
+~/.config/opencode/skills/project-intelligence/
 ```
 
-This installs the skill for the current Linux user only. If multiple Linux accounts run OpenCode, install it separately for each account. On a remote Ubuntu Server, run the commands in the same account and environment where the OpenCode CLI runs.
+It replaces an existing installation only after the new download has been validated. It does not clone the repository or modify any project.
 
 ## Install from a local repository clone
 
@@ -141,6 +123,6 @@ Restart OpenCode after installing or updating the skill if it is already running
 
 ## Updating
 
-Download the latest repository ZIP and repeat the relevant global installation procedure. The commands replace the installed skill directory with the current version and retain all supporting references. Alternatively, update from a local clone by copying the complete directory again.
+On Ubuntu, run the one-command installer again to replace the installed Skill with the latest version from `main`. On Windows, repeat the PowerShell installation procedure. Alternatively, update from a local clone by copying the complete directory again.
 
-This repository does not yet publish a versioned release installer. The procedures above use the current `main` branch. GitHub Actions are not required.
+The installer tracks the current `main` branch; it is not a version-pinned release. GitHub Actions are not required.
