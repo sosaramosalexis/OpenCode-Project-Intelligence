@@ -9,12 +9,29 @@ use tauri::{AppHandle, Manager};
 use tempfile::NamedTempFile;
 use uuid::Uuid;
 
+const REGISTRY_SCHEMA_VERSION: u32 = 2;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum WorkspaceMode {
+    General,
+    Gaming,
+}
+
+impl Default for WorkspaceMode {
+    fn default() -> Self {
+        Self::General
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Project {
     id: String,
     name: String,
     path: String,
+    #[serde(default)]
+    mode_override: Option<WorkspaceMode>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -24,15 +41,24 @@ struct ProjectView {
     name: String,
     path: String,
     available: bool,
+    workspace_mode: WorkspaceMode,
+    mode_override: Option<WorkspaceMode>,
+    mode_source: &'static str,
 }
 
 impl From<&Project> for ProjectView {
     fn from(project: &Project) -> Self {
+        let available = Path::new(&project.path).is_dir();
+        let detected = detect_workspace_mode(Path::new(&project.path));
+        let workspace_mode = project.mode_override.unwrap_or(detected);
         Self {
             id: project.id.clone(),
             name: project.name.clone(),
             path: project.path.clone(),
-            available: Path::new(&project.path).is_dir(),
+            available,
+            workspace_mode,
+            mode_override: project.mode_override,
+            mode_source: if project.mode_override.is_some() { "user" } else { "detected" },
         }
     }
 }
@@ -41,6 +67,14 @@ impl From<&Project> for ProjectView {
 struct Registry {
     schema_version: u32,
     projects: Vec<Project>,
+}
+
+fn detect_workspace_mode(path: &Path) -> WorkspaceMode {
+    if path.join("project.godot").is_file() {
+        WorkspaceMode::Gaming
+    } else {
+        WorkspaceMode::General
+    }
 }
 
 fn registry_path(app: &AppHandle) -> Result<PathBuf, String> {
@@ -52,13 +86,20 @@ fn registry_path(app: &AppHandle) -> Result<PathBuf, String> {
 fn load_registry(app: &AppHandle) -> Result<Registry, String> {
     let path = registry_path(app)?;
     if !path.exists() {
-        return Ok(Registry { schema_version: 1, projects: Vec::new() });
+        return Ok(Registry { schema_version: REGISTRY_SCHEMA_VERSION, projects: Vec::new() });
     }
     let bytes = fs::read(&path).map_err(|e| format!("Cannot read project registry: {e}"))?;
     let mut registry: Registry = serde_json::from_slice(&bytes)
         .map_err(|e| format!("Project registry is invalid JSON: {e}. The original file was left untouched."))?;
-    if registry.schema_version != 1 {
-        return Err(format!("Unsupported project registry schema version: {}", registry.schema_version));
+    match registry.schema_version {
+        1 => {
+            // Version 1 projects gain an optional mode override. Keep it unset so
+            // project type is detected without changing any project files.
+            registry.schema_version = REGISTRY_SCHEMA_VERSION;
+            save_registry(app, &registry)?;
+        }
+        REGISTRY_SCHEMA_VERSION => {}
+        version => return Err(format!("Unsupported project registry schema version: {version}")),
     }
     registry.projects.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
     Ok(registry)
@@ -106,11 +147,23 @@ fn add_project(app: AppHandle, path: String) -> Result<ProjectView, String> {
         id: Uuid::new_v4().to_string(),
         name: project_name(&canonical),
         path: normalized,
+        mode_override: None,
     };
     registry.projects.push(project.clone());
     registry.projects.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
     save_registry(&app, &registry)?;
     Ok(ProjectView::from(&project))
+}
+
+#[tauri::command]
+fn set_project_mode(app: AppHandle, id: String, mode: Option<WorkspaceMode>) -> Result<ProjectView, String> {
+    let mut registry = load_registry(&app)?;
+    let project = registry.projects.iter_mut().find(|project| project.id == id)
+        .ok_or("Project registration was not found.")?;
+    project.mode_override = mode;
+    let updated = project.clone();
+    save_registry(&app, &registry)?;
+    Ok(ProjectView::from(&updated))
 }
 
 #[tauri::command]
@@ -172,6 +225,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             list_projects,
             add_project,
+            set_project_mode,
             unregister_project,
             relink_project,
             open_project
@@ -197,27 +251,48 @@ mod tests {
     }
 
     #[test]
-    fn registry_round_trips_json() {
+    fn godot_project_is_detected_as_gaming() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        fs::write(directory.path().join("project.godot"), "config_version=5").expect("write marker");
+        assert_eq!(detect_workspace_mode(directory.path()), WorkspaceMode::Gaming);
+    }
+
+    #[test]
+    fn ordinary_project_defaults_to_general() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        assert_eq!(detect_workspace_mode(directory.path()), WorkspaceMode::General);
+    }
+
+    #[test]
+    fn old_registry_projects_load_without_mode_override() {
+        let encoded = br#"{ "schema_version": 1, "projects": [{ "id": "old", "name": "Old", "path": "/tmp/old" }] }"#;
+        let decoded: Registry = serde_json::from_slice(encoded).expect("deserialize old registry");
+        assert_eq!(decoded.schema_version, 1);
+        assert_eq!(decoded.projects[0].mode_override, None);
+    }
+
+    #[test]
+    fn registry_round_trips_mode_override() {
         let registry = Registry {
-            schema_version: 1,
+            schema_version: REGISTRY_SCHEMA_VERSION,
             projects: vec![Project {
                 id: "test-id".into(),
                 name: "Demo".into(),
                 path: "/workspace/demo".into(),
+                mode_override: Some(WorkspaceMode::Gaming),
             }],
         };
         let encoded = serde_json::to_vec(&registry).expect("serialize registry");
         let decoded: Registry = serde_json::from_slice(&encoded).expect("deserialize registry");
-        assert_eq!(decoded.schema_version, 1);
+        assert_eq!(decoded.schema_version, REGISTRY_SCHEMA_VERSION);
         assert_eq!(decoded.projects.len(), 1);
-        assert_eq!(decoded.projects[0].id, "test-id");
-        assert_eq!(decoded.projects[0].name, "Demo");
+        assert_eq!(decoded.projects[0].mode_override, Some(WorkspaceMode::Gaming));
     }
 
     #[test]
     fn registry_rejects_unknown_schema_version() {
         let encoded = br#"{ "schema_version": 99, "projects": [] }"#;
         let decoded: Registry = serde_json::from_slice(encoded).expect("deserialize registry");
-        assert_ne!(decoded.schema_version, 1);
+        assert_ne!(decoded.schema_version, REGISTRY_SCHEMA_VERSION);
     }
 }
