@@ -93,13 +93,15 @@ When starting or maintaining another project, use this repository as an operatin
 
 When you want an agent to apply this standard to a different repository, give it the reference URL and ask it to follow the workflow in `AGENTS.md`. In OpenCode, the repository provides an on-demand skill at `.opencode/skills/project-intelligence/SKILL.md`. The skill is self-contained: its supporting references live beside it, so it can be copied into OpenCode's global skills directory and reused across projects. See [Installing the Skill](docs/INSTALLING-SKILL.md) for Windows and Linux instructions.
 
-Recommended one-line instruction to use in OpenCode:
+Recommended one-line instruction when the skill is installed in OpenCode:
 
 ```text
-Apply the OpenCode Project Intelligence template in https://github.com/sosaramosalexis/OpenCode-Project-Intelligence to this project. Read its relevant instructions and skill, then inspect and implement the appropriate project structure without asking me to repeat the workflow.
+Apply Project Intelligence to this project.
 ```
 
-The template's `AGENTS.md` defines the rest of the workflow. Reading the guidance and applying it are one task; you do not need to issue a separate "read it" command and then a second "implement it" command.
+That instruction is an adoption request, not just an audit. The skill directs the agent to inspect the repository, preserve and reuse existing documentation, create or adapt concise agent instructions and a persistent knowledge index where needed, capture verified architecture and development knowledge, and report the actual changes and checks. It must adapt to the project rather than impose a fixed folder layout. See [the adoption procedure](.opencode/skills/project-intelligence/references/PROJECT-ADOPTION.md).
+
+If the skill is not installed, first install it using [the installation guide](docs/INSTALLING-SKILL.md), or provide the repository's skill and instructions to the agent.
 
 **Automation boundary:** A URL alone does not guarantee that every agent can access the repository. OpenCode must have network access or a local clone. For repeatable behavior, copy/adapt the concise rules into the target repository's `AGENTS.md`, or configure local instructions. The skill is an OpenCode optimization; other agents can follow the same workflow through the context reading map.
 
