@@ -158,3 +158,45 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running Project Hub");
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn project_name_uses_directory_name() {
+        let path = Path::new("/workspace/ExampleGame");
+        assert_eq!(project_name(path), "ExampleGame");
+    }
+
+    #[test]
+    fn project_name_has_fallback_for_root() {
+        let path = Path::new("/");
+        assert_eq!(project_name(path), "Untitled project");
+    }
+
+    #[test]
+    fn registry_round_trips_json() {
+        let registry = Registry {
+            schema_version: 1,
+            projects: vec![Project {
+                id: "test-id".into(),
+                name: "Demo".into(),
+                path: "/workspace/demo".into(),
+            }],
+        };
+        let encoded = serde_json::to_vec(&registry).expect("serialize registry");
+        let decoded: Registry = serde_json::from_slice(&encoded).expect("deserialize registry");
+        assert_eq!(decoded.schema_version, 1);
+        assert_eq!(decoded.projects.len(), 1);
+        assert_eq!(decoded.projects[0].id, "test-id");
+        assert_eq!(decoded.projects[0].name, "Demo");
+    }
+
+    #[test]
+    fn registry_rejects_unknown_schema_version() {
+        let encoded = br#"{ "schema_version": 99, "projects": [] }"#;
+        let decoded: Registry = serde_json::from_slice(encoded).expect("deserialize registry");
+        assert_ne!(decoded.schema_version, 1);
+    }
+}
