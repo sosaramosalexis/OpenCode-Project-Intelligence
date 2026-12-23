@@ -26,6 +26,10 @@ function App() {
   const [gitStatus, setGitStatus] = useState<GitStatus | null>(null);
   const [gitBranches, setGitBranches] = useState<string[]>([]);
   const [gitDiff, setGitDiff] = useState("");
+  const [gitStagedDiff, setGitStagedDiff] = useState("");
+  const [cloneUrl, setCloneUrl] = useState("");
+  const [cloneFolder, setCloneFolder] = useState("");
+  const [cloneParent, setCloneParent] = useState("");
   const [gitHistory, setGitHistory] = useState<GitCommit[]>([]);
   const [branchName, setBranchName] = useState("");
   const [commitMessage, setCommitMessage] = useState("");
@@ -58,19 +62,42 @@ function App() {
   }, [refresh]);
 
   const refreshGit = useCallback(async () => {
-    if (!activeProject?.available) { setGitStatus(null); setGitBranches([]); setGitDiff(""); setGitHistory([]); return; }
+    if (!activeProject?.available) { setGitStatus(null); setGitBranches([]); setGitDiff(""); setGitStagedDiff(""); setGitHistory([]); return; }
     try {
-      const [status, branches, diff, history] = await Promise.all([
+      const [status, branches, diff, stagedDiff, history] = await Promise.all([
         invoke<GitStatus>("git_inspect", { path: activeProject.path }),
         invoke<string[]>("git_branches", { path: activeProject.path }),
         invoke<string>("git_diff", { path: activeProject.path, staged: false }),
+        invoke<string>("git_diff", { path: activeProject.path, staged: true }),
         invoke<GitCommit[]>("git_history", { path: activeProject.path }),
       ]);
-      setGitStatus(status); setGitBranches(branches); setGitDiff(diff); setGitHistory(history);
-    } catch (error) { setGitStatus(null); setGitBranches([]); setGitDiff(""); setNotice({ kind: "error", message: String(error) }); }
+      setGitStatus(status); setGitBranches(branches); setGitDiff(diff); setGitStagedDiff(stagedDiff); setGitHistory(history);
+    } catch (error) { setGitStatus(null); setGitBranches([]); setGitDiff(""); setGitStagedDiff(""); setNotice({ kind: "error", message: String(error) }); }
   }, [activeProject]);
 
   useEffect(() => { void refreshGit(); }, [refreshGit]);
+
+
+  async function cloneRepository() {
+    if (!cloneUrl.trim() || !cloneParent || !cloneFolder.trim()) return;
+    const separator = cloneParent.includes("\\") ? "\\" : "/";
+    const destination = cloneParent.replace(/[\\/]+$/, "") + separator + cloneFolder.trim();
+    setGitBusy(true); setNotice(null);
+    try {
+      const result = await invoke<string>("git_clone", { url: cloneUrl.trim(), destination });
+      const project = await invoke<Project>("add_project", { path: destination });
+      setProjects((current) => [...current, project]);
+      setActiveProjectId(project.id);
+      setCloneUrl(""); setCloneFolder(""); setCloneParent("");
+      setNotice({ kind: "success", message: result + " Project registered in the Hub." });
+    } catch (error) { setNotice({ kind: "error", message: String(error) }); }
+    finally { setGitBusy(false); }
+  }
+
+  async function chooseCloneParent() {
+    const selected = await open({ directory: true, multiple: false, title: "Choose where to clone the repository" });
+    if (typeof selected === "string") setCloneParent(selected);
+  }
 
   async function runGit(action: string, args: Record<string, unknown> = {}) {
     if (!activeProject) return;
@@ -213,6 +240,18 @@ function App() {
       {notice && <div className={`notice ${notice.kind}`} role="status">{notice.message}<button onClick={() => setNotice(null)} aria-label="Dismiss">×</button></div>}
 
 
+      <section className="git-panel">
+
+        <div className="git-card clone-card">
+          <h3>Clone repository</h3>
+          <p className="muted">Uses your existing Git Credential Manager or SSH agent. Do not put passwords or tokens in the URL.</p>
+          <input value={cloneUrl} onChange={(event) => setCloneUrl(event.target.value)} placeholder="https://github.com/owner/repository.git or git@github.com:owner/repository.git" />
+          <div className="branch-create"><input value={cloneFolder} onChange={(event) => setCloneFolder(event.target.value)} placeholder="Folder name" /><button className="secondary small" onClick={() => void chooseCloneParent()} disabled={gitBusy}>Choose location</button></div>
+          {cloneParent && <p className="muted">Parent folder: {cloneParent}</p>}
+          <button className="primary small" onClick={() => void cloneRepository()} disabled={gitBusy || !cloneUrl.trim() || !cloneFolder.trim() || !cloneParent}>Clone and register</button>
+        </div>
+
+      </section>
       {activeProject && activeProject.available && <section className="git-panel">
         <div className="section-heading"><div><h2>Git repository</h2><p className="muted">Real repository state and explicitly initiated Git operations</p></div><button className="secondary" onClick={() => void refreshGit()} disabled={gitBusy}>Refresh Git</button></div>
         {!gitStatus ? <div className="empty compact"><p>Git status unavailable. Confirm Git is installed and this project belongs to a repository.</p></div> : <>
@@ -233,8 +272,10 @@ function App() {
             <div className="git-card">
               <h3>Changes</h3>
               {gitStatus.changes.length === 0 ? <p className="muted">No uncommitted changes.</p> : <ul className="git-change-list">{gitStatus.changes.map((change) => <li key={change.path}><code>{change.indexStatus}{change.worktreeStatus}</code><span>{change.path}</span></li>)}</ul>}
-              <h3>Working diff</h3>
-              <pre className="git-output">{gitDiff || "No unstaged diff. Stage changes to review the staged diff before committing."}</pre>
+              <h3>Unstaged diff</h3>
+              <pre className="git-output">{gitDiff || "No unstaged diff."}</pre>
+              <h3>Staged diff (review before commit)</h3>
+              <pre className="git-output">{gitStagedDiff || "No staged diff."}</pre>
             </div>
             <div className="git-card">
               <h3>Branches</h3>
