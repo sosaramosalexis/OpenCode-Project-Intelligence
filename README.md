@@ -1,10 +1,10 @@
-# OpenCode Project Intelligence — Godot Gaming Environment
+# OpenCode Project Intelligence — Gaming Workspace
 
 A reusable Godot game-development environment built on top of the Universal Project Hub.
 
 ## Product direction
 
-This branch, `gaming`, adds Godot-specific workflows to the generic project management capabilities developed in the `projects` branch. It is intended to prepare the engine environment, create organized Godot projects, and provide an optional reusable in-game Forge-style map-building framework.
+This branch, `gaming`, adds Godot-specific modules and a reusable in-game Forge-style map-building framework to the Gaming workspace mode inside the single Universal Project Hub application.
 
 ## Branch dependency
 
@@ -14,9 +14,9 @@ main
         └── gaming
 ```
 
-Projects owns the generic dashboard, project registry, Git/GitHub operations, task runner, activity feed, diagnostics, and Hub updater. Gaming must reuse those capabilities rather than implement a second dashboard.
+Projects owns the single shared dashboard shell, project registry, Git/GitHub operations, task runner, activity feed, diagnostics, settings, and Hub updater. Gaming adds modules to that shell and must never implement a second dashboard.
 
-See [branch dependency](docs/BRANCH-DEPENDENCY.md), [Gaming product specification](GAMING-PLATFORM-SPEC.md), [architecture](docs/GAMING-ARCHITECTURE.md), [roadmap](docs/GAMING-ROADMAP.md), and [checkpoint log](docs/GAMING-CHECKPOINTS.md).
+See [unified workspace architecture](docs/MODULAR-WORKSPACE-ARCHITECTURE.md), [branch dependency](docs/BRANCH-DEPENDENCY.md), [Gaming product specification](GAMING-PLATFORM-SPEC.md), [architecture](docs/GAMING-ARCHITECTURE.md), [roadmap](docs/GAMING-ROADMAP.md), and [checkpoint log](docs/GAMING-CHECKPOINTS.md).
 
 ## Gaming capabilities planned
 
