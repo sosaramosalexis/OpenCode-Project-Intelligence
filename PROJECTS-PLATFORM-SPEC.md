@@ -84,7 +84,7 @@ The Hub is a deterministic project operations tool, not an AI agent. Routine ope
 - It does not require an AI model and does not make autonomous code changes.
 - It does not promise universal automatic build detection; project-specific tasks may need configuration.
 - It does not silently merge, reset, delete, overwrite, publish, or deploy.
-- It is not tied to Godot; game-specific functionality belongs to the Gaming product.
+- The shared Hub shell is not tied to Godot; Godot and Forge functionality are optional Gaming modules within the same application.
 
 ## Initial platform strategy
 
