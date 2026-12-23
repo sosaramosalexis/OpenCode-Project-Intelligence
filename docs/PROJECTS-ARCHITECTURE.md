@@ -118,3 +118,7 @@ The Tauri shell plugin is not a general-purpose command gateway. Do not expose u
 ## Unified application and domain modules
 
 The Hub is one desktop application with one shared shell and common services. General and Gaming are workspace modes selected for the active project, not separate dashboards. Gaming extends the same shell and retains all shared project, Git, task, build, activity, settings, and updater capabilities. The full contract, project classification rules, module lifecycle, Forge boundaries, and branch integration policy are specified in [MODULAR-WORKSPACE-ARCHITECTURE.md](MODULAR-WORKSPACE-ARCHITECTURE.md).
+
+## Git adapter implementation note
+
+The current Hub Git adapter is implemented as a narrow Rust module over the installed Git CLI. The UI receives structured repository status, changed paths, branch/upstream tracking, ahead/behind counts, diffs, and recent history. Mutating operations are explicit user actions. Pull is fast-forward-only and blocked for a dirty working tree; branch changes are blocked while local changes exist. Git credentials are delegated to the existing OS credential helper or SSH agent. Process streaming, cancellation, durable operation history, and richer diagnostics remain later checkpoint work.
