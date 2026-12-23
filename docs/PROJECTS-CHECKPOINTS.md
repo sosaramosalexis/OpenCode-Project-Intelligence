@@ -16,11 +16,11 @@ For every checkpoint, record:
 
 - Branch: `projects`
 - Parent: `main`
-- Product state: shared Hub architecture and initial desktop source implementation committed.
+- Product state: shared Hub architecture, workspace mode switcher, and initial Git workflow source implementation committed.
 - Hub implementation: project registry foundation implemented in source; native build/runtime verification pending.
 - Selected stack: Tauri 2 + React + TypeScript + Vite; Rust backend (ADR-001 recorded).
 - Initial desktop targets: Windows 10/11 x64 and Ubuntu Desktop x64; actual build/runtime validation is pending.
-- No dashboard functionality should be represented as implemented at this stage.
+- Only operations with implemented backend commands and UI workflows may be represented as implemented; platform verification remains a separate requirement.
 
 ## P0 acceptance checklist
 
@@ -94,3 +94,28 @@ Not verified in this environment:
 - Detection against the user's actual Godot project folders.
 
 This checkpoint implements the mode selector and project classification only. Godot installation/version management, project scaffolding, Forge editor/runtime, Git operations, task runner, activity history, and updater are not claimed implemented by this change.
+
+## P2 Git implementation progress — 2026-12-23
+
+Implemented in the shared Hub source on projects:
+
+- Git repository-root and executable detection through the installed Git CLI.
+- Repository status with current branch, upstream, ahead/behind counts, clean state, and changed-file list.
+- Separate unstaged and staged diff views, plus recent commit history.
+- Clone workflow using a user-selected parent directory and a destination folder name; cloned repositories are registered in the Hub.
+- Fetch, fast-forward-only pull, and push actions using the user's existing Git Credential Manager or SSH agent.
+- Local branch listing, branch creation, and branch switching.
+- Explicit stage-all, unstage-all, and commit-staged workflows with confirmation before mutations.
+- Pull and branch changes are blocked when the working tree is dirty. Pull never creates merge commits and uses --ff-only.
+- Clone rejects embedded URL credentials, non-empty destinations, and parent-directory traversal.
+- Git subprocesses use executable/argument separation, an explicit repository working directory, and GIT_TERMINAL_PROMPT=0; no arbitrary shell command bridge was added.
+- Added Rust tests for status, dirty-pull protection, branch-name validation, clone destination safety, unborn repositories, unstage preservation, local bare-remote fetch/pull/push, and fast-forward conflict preservation.
+
+Not verified yet:
+
+- Rust compilation, cargo test, frontend TypeScript compilation, and Vite production build have not been executed.
+- Git integration tests have been authored but not run.
+- Tauri UI behavior and Windows/Ubuntu runtime integration remain unverified.
+- Git operation streaming/cancellation and activity-log persistence belong to later checkpoints.
+
+P2 is therefore implemented in source but not accepted/closed. Do not mark the checkpoint complete until tests and the local bare-remote acceptance workflow actually pass.
