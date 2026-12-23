@@ -100,3 +100,7 @@ The current shared Hub source implements local project registration, listing, fo
 ## Unified Hub workspace mode
 
 Gaming is a workspace mode and module family inside the single Universal Project Hub application, not a separate dashboard. The shared shell owns project selection, mode switching, project registry, Git, task execution, builds, activity, settings, and updater. The active project can be classified automatically or assigned a persisted user override. Gaming contributes Godot and Forge modules through the shared module contract in [MODULAR-WORKSPACE-ARCHITECTURE.md](MODULAR-WORKSPACE-ARCHITECTURE.md). The shared app source now includes Godot root-marker detection (`project.godot`) and a per-project General/Gaming/Auto mode switcher; native build/runtime validation is still pending.
+
+## Shared Git capability inheritance
+
+Gaming mode uses the shared Hub Git adapter and repository UI from the projects branch. Do not duplicate Git subprocess handling or create a second repository dashboard in gaming. Gaming-specific modules should consume the shared project context and operation services.
