@@ -123,3 +123,8 @@ A checkpoint is complete only when implementation, tests, documentation, and a u
 ## Unified product architecture decision — 2026-12-23
 
 One Hub application and one dashboard shell are required. General and Gaming are workspace modes for the active project, not separate applications. Gaming and Forge are modules/extensions over the shared shell and services. The user may override detected mode per project. Full architecture: [MODULAR-WORKSPACE-ARCHITECTURE.md](MODULAR-WORKSPACE-ARCHITECTURE.md).
+
+
+## Unified workspace architecture implementation note — 2026-12-23
+
+The shared source now includes root-level Godot project detection, a persisted per-project General/Gaming override, an Auto mode, and an active-project/workspace selector. This is source implementation only; build/runtime validation is pending. See [MODULAR-WORKSPACE-ARCHITECTURE.md](MODULAR-WORKSPACE-ARCHITECTURE.md). The remaining Gaming modules and Forge are tracked in P6 and P7 and must be implemented before being exposed as functional navigation/actions.
