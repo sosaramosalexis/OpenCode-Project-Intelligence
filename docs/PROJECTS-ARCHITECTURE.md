@@ -114,3 +114,7 @@ Implementation boundaries:
 - Production updates must use signed artifacts. Signing secrets remain outside GitHub source and application data.
 
 The Tauri shell plugin is not a general-purpose command gateway. Do not expose unrestricted shell execution to the frontend.
+
+## Unified application and domain modules
+
+The Hub is one desktop application with one shared shell and common services. General and Gaming are workspace modes selected for the active project, not separate dashboards. Gaming extends the same shell and retains all shared project, Git, task, build, activity, settings, and updater capabilities. The full contract, project classification rules, module lifecycle, Forge boundaries, and branch integration policy are specified in [MODULAR-WORKSPACE-ARCHITECTURE.md](MODULAR-WORKSPACE-ARCHITECTURE.md).
