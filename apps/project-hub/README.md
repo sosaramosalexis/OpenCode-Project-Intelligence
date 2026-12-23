@@ -42,3 +42,9 @@ npm run tauri build
 ```
 
 The first build must be validated on Windows and Ubuntu. This source commit alone is not evidence that native packages have built successfully.
+
+## Git repository workspace
+
+The dashboard includes an implemented Git workflow for registered repositories: clone, status, branch/upstream and ahead/behind inspection, staged/unstaged diffs, recent history, fetch, fast-forward-only pull, push, local branch create/switch, stage/unstage, and commit. Git uses the system installation and existing Git Credential Manager or SSH agent. Pull and branch switching are blocked when the working tree is dirty. Push, stage, unstage, commit, pull, and clone are explicit user actions.
+
+The Git backend and tests are committed, but they have not yet been compiled or executed in this environment. Do not treat the Git checkpoint as accepted until cargo tests, frontend build, Tauri runtime, and local bare-remote acceptance tests pass.
