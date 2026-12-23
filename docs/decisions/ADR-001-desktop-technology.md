@@ -81,3 +81,12 @@ Trade-offs:
 - Verify signed updater artifacts in a non-production test channel.
 
 Until these tests are performed on the target environments, the technology decision is accepted for implementation but the cross-platform spike is not considered fully verified.
+
+
+## References
+
+- Tauri architecture: https://v2.tauri.app/concept/architecture/
+- Calling Rust from the frontend: https://v2.tauri.app/develop/calling-rust/
+- Shell plugin command scopes and security: https://v2.tauri.app/reference/javascript/shell/
+- Signed updater requirements: https://v2.tauri.app/plugin/updater/
+- Platform prerequisites: https://v2.tauri.app/start/prerequisites/
