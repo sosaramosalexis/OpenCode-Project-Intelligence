@@ -17,6 +17,26 @@ struct Project {
     path: String,
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ProjectView {
+    id: String,
+    name: String,
+    path: String,
+    available: bool,
+}
+
+impl From<&Project> for ProjectView {
+    fn from(project: &Project) -> Self {
+        Self {
+            id: project.id.clone(),
+            name: project.name.clone(),
+            path: project.path.clone(),
+            available: Path::new(&project.path).is_dir(),
+        }
+    }
+}
+
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct Registry {
     schema_version: u32,
@@ -69,12 +89,13 @@ fn project_name(path: &Path) -> String {
 }
 
 #[tauri::command]
-fn list_projects(app: AppHandle) -> Result<Vec<Project>, String> {
-    Ok(load_registry(&app)?.projects)
+fn list_projects(app: AppHandle) -> Result<Vec<ProjectView>, String> {
+    let registry = load_registry(&app)?;
+    Ok(registry.projects.iter().map(ProjectView::from).collect())
 }
 
 #[tauri::command]
-fn add_project(app: AppHandle, path: String) -> Result<Project, String> {
+fn add_project(app: AppHandle, path: String) -> Result<ProjectView, String> {
     let canonical = canonical_directory(&path)?;
     let normalized = canonical.to_string_lossy().to_string();
     let mut registry = load_registry(&app)?;
@@ -89,7 +110,7 @@ fn add_project(app: AppHandle, path: String) -> Result<Project, String> {
     registry.projects.push(project.clone());
     registry.projects.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
     save_registry(&app, &registry)?;
-    Ok(project)
+    Ok(ProjectView::from(&project))
 }
 
 #[tauri::command]
@@ -104,7 +125,7 @@ fn unregister_project(app: AppHandle, id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn relink_project(app: AppHandle, id: String, path: String) -> Result<Project, String> {
+fn relink_project(app: AppHandle, id: String, path: String) -> Result<ProjectView, String> {
     let canonical = canonical_directory(&path)?;
     let normalized = canonical.to_string_lossy().to_string();
     let mut registry = load_registry(&app)?;
@@ -117,7 +138,7 @@ fn relink_project(app: AppHandle, id: String, path: String) -> Result<Project, S
     project.name = project_name(&canonical);
     let updated = project.clone();
     save_registry(&app, &registry)?;
-    Ok(updated)
+    Ok(ProjectView::from(&updated))
 }
 
 #[tauri::command]
