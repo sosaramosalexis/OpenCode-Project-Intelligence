@@ -59,3 +59,7 @@ The Gaming branch includes the shared Hub source under `apps/project-hub/`, sync
 ## Change discipline
 
 Do not mark a feature complete from a screenshot or a successful launch alone. Require behavior-level verification and regression coverage. Update this checkpoint log after every meaningful implementation milestone.
+
+## Shared Hub Git integration sync — 2026-12-23
+
+The gaming branch now consumes the shared Git integration from projects: repository inspection, branch/upstream status, ahead/behind counts, changed-file and staged/unstaged diff views, history, clone, fetch, fast-forward-only pull, push, branch management, stage/unstage, and commit. These are source implementations only. Rust tests, frontend build, Tauri runtime, and Windows/Ubuntu acceptance have not yet been executed. No Godot or Forge functionality is implied by this shared-core sync.
