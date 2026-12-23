@@ -1,19 +1,24 @@
 # Project Hub application
 
-This is the first implementation slice for the Universal Project Hub.
+This is the shared desktop application for the Universal Project Hub.
 
-## Current functionality
+## Implemented in source
 
 - Tauri 2 desktop shell with React/TypeScript UI.
 - Register an existing local folder through a native directory picker.
 - Persist project registrations in a versioned per-user JSON file.
-- List registered projects.
-- Open a registered folder in the operating system's file manager.
-- Relink a registration after a folder is moved.
-- Unregister a project without deleting its files.
-- Validate selected paths and prevent duplicate registrations.
+- List registered projects, detect missing paths, open folders, relink moved folders, and unregister without deleting files.
+- General/Gaming/Auto workspace mode selection, including automatic Godot project detection and per-project overrides.
+- Git workflow for registered repositories: clone, status, branch/upstream and ahead/behind inspection, staged/unstaged diffs, recent history, fetch, fast-forward-only pull, push, local branch create/switch, stage/unstage, and commit.
+- Git uses the system installation and existing Git Credential Manager or SSH agent. Pull and branch switching are blocked when the working tree is dirty. Push, stage, unstage, commit, pull, and clone are explicit user actions.
 
-Git synchronization, task execution, activity history, and self-update are not implemented in this checkpoint and are intentionally not shown as working controls.
+## Not yet implemented
+
+- Configurable task execution and build/test process manager.
+- Persistent activity/operation history.
+- Signed self-updater.
+
+These capabilities must not be presented as working controls until their implementations and tests exist.
 
 ## Development prerequisites
 
@@ -41,27 +46,25 @@ Build a distributable package:
 npm run tauri build
 ```
 
-The first build must be validated on Windows and Ubuntu. This source commit alone is not evidence that native packages have built successfully.
+## Git checkpoint validation status
 
-## Git repository workspace
+The Git backend and automated tests are committed, but they have not yet been compiled or executed on a Windows or Ubuntu host. P2 is implemented in source, not accepted. Do not treat it as complete until Rust tests, frontend build, Tauri runtime, and local bare-remote acceptance tests pass.
 
-The dashboard includes an implemented Git workflow for registered repositories: clone, status, branch/upstream and ahead/behind inspection, staged/unstaged diffs, recent history, fetch, fast-forward-only pull, push, local branch create/switch, stage/unstage, and commit. Git uses the system installation and existing Git Credential Manager or SSH agent. Pull and branch switching are blocked when the working tree is dirty. Push, stage, unstage, commit, pull, and clone are explicit user actions.
+## Verification commands
 
-The Git backend and tests are committed, but they have not yet been compiled or executed in this environment. Do not treat the Git checkpoint as accepted until cargo tests, frontend build, Tauri runtime, and local bare-remote acceptance tests pass.
+From the `apps/project-hub` directory:
 
-## Verification
-
-From the apps/project-hub directory:
-
-- npm run build — TypeScript check and Vite production build.
-- npm run test:rust — Rust unit and local bare-remote integration tests.
-- npm run check — runs both checks.
-
-These commands have been added but have not yet been executed against a Windows or Ubuntu host in this work session.
+- `npm run build` — TypeScript check and Vite production build.
+- `npm run test:rust` — Rust unit and local bare-remote integration tests.
+- `npm run check` — runs both checks.
 
 ## One-command host verification
 
-- Windows PowerShell: from the repository root run `./scripts/verify-project-hub.ps1`.
-- Ubuntu: from the repository root run `bash ./scripts/verify-project-hub.sh`.
+From the repository root:
 
-The scripts install npm dependencies, run the TypeScript/Vite build and Rust tests, then attempt a native Tauri package build. They do not install system prerequisites or change Git credentials. A failed step stops the script and reports the failing command.
+- Windows PowerShell: `./scripts/verify-project-hub.ps1`
+- Ubuntu: `bash ./scripts/verify-project-hub.sh`
+
+The scripts check required tool availability, install npm dependencies, run the TypeScript/Vite build and Rust tests, then attempt a native Tauri package build. They do not install OS prerequisites or change Git credentials. A failed step stops the script and reports the failing command.
+
+The first native build and runtime must be validated on both Windows and Ubuntu. A source commit alone is not evidence that a native package has built or launched successfully.
