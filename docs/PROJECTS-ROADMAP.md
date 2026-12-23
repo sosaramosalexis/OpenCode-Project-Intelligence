@@ -18,6 +18,8 @@ Acceptance:
 - Each subsequent checkpoint has testable acceptance criteria.
 
 ## P1 — Installable Hub and project registry
+**Status: initial source implementation committed; native build and host validation pending.**
+
 Deliver:
 - Real installable application for the first supported OS.
 - First-run setup and persistent per-user configuration.
