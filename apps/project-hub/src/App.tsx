@@ -6,6 +6,7 @@ type Project = {
   id: string;
   name: string;
   path: string;
+  available: boolean;
 };
 
 type Notice = { kind: "success" | "error"; message: string };
@@ -110,9 +111,9 @@ function App() {
       {loading ? <div className="empty"><div className="spinner" /><p>Loading project registry…</p></div> :
         projects.length === 0 ? <div className="empty"><div className="empty-icon">⌂</div><h3>No projects registered</h3><p>Add an existing project folder to get started. Registration does not move or modify project files.</p><button className="primary" onClick={() => void addProject()} disabled={busy}>＋ Add your first project</button></div> :
         <div className="project-grid">{projects.map((project) => <article className="project-card" key={project.id}>
-          <div className="card-top"><div className="project-icon">▣</div><span className="project-status">Registered</span></div>
+          <div className="card-top"><div className="project-icon">▣</div><span className={`project-status ${project.available ? "available" : "missing"}`}>{project.available ? "Available" : "Folder missing"}</span></div>
           <h3>{project.name}</h3><p className="path" title={project.path}>{project.path}</p>
-          <div className="card-actions"><button className="primary small" onClick={() => void openProject(project)} disabled={busy}>Open folder</button><button className="secondary small" onClick={() => void relinkProject(project)} disabled={busy}>Relink</button><button className="icon-button" onClick={() => void unregisterProject(project)} disabled={busy} title="Unregister; files are kept">⋯</button></div>
+          <div className="card-actions"><button className="primary small" onClick={() => void openProject(project)} disabled={busy || !project.available}>Open folder</button><button className="secondary small" onClick={() => void relinkProject(project)} disabled={busy}>Relink</button><button className="icon-button" onClick={() => void unregisterProject(project)} disabled={busy} title="Unregister; files are kept">⋯</button></div>
         </article>)}</div>
       }
 
