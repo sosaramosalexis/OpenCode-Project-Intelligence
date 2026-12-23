@@ -9,6 +9,8 @@ use tauri::{AppHandle, Manager};
 use tempfile::NamedTempFile;
 use uuid::Uuid;
 
+mod git;
+
 const REGISTRY_SCHEMA_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -129,6 +131,21 @@ fn project_name(path: &Path) -> String {
     path.file_name().and_then(|name| name.to_str()).filter(|name| !name.is_empty()).unwrap_or("Untitled project").to_string()
 }
 
+
+#[tauri::command] fn git_inspect(path:String)->Result<git::Status,String>{git::inspect(Path::new(&path))}
+#[tauri::command] fn git_diff(path:String,staged:bool)->Result<String,String>{git::diff(Path::new(&path),staged)}
+#[tauri::command] fn git_history(path:String)->Result<Vec<git::Commit>,String>{git::history(Path::new(&path))}
+#[tauri::command] fn git_fetch(path:String)->Result<String,String>{git::fetch(Path::new(&path))}
+#[tauri::command] fn git_pull(path:String)->Result<String,String>{git::pull(Path::new(&path))}
+#[tauri::command] fn git_push(path:String)->Result<String,String>{git::push(Path::new(&path))}
+#[tauri::command] fn git_branches(path:String)->Result<Vec<String>,String>{git::branches(Path::new(&path))}
+#[tauri::command] fn git_create_branch(path:String,name:String)->Result<String,String>{git::create_branch(Path::new(&path),&name)}
+#[tauri::command] fn git_switch_branch(path:String,name:String)->Result<String,String>{git::switch_branch(Path::new(&path),&name)}
+#[tauri::command] fn git_stage(path:String)->Result<String,String>{git::stage(Path::new(&path))}
+#[tauri::command] fn git_unstage(path:String)->Result<String,String>{git::unstage(Path::new(&path))}
+#[tauri::command] fn git_commit(path:String,message:String)->Result<String,String>{git::commit(Path::new(&path),&message)}
+#[tauri::command] fn git_clone(url:String,destination:String)->Result<String,String>{git::clone_repo(&url,&destination)}
+
 #[tauri::command]
 fn list_projects(app: AppHandle) -> Result<Vec<ProjectView>, String> {
     let registry = load_registry(&app)?;
@@ -228,7 +245,7 @@ pub fn run() {
             set_project_mode,
             unregister_project,
             relink_project,
-            open_project
+            open_project, git_inspect, git_diff, git_history, git_fetch, git_pull, git_push, git_branches, git_create_branch, git_switch_branch, git_stage, git_unstage, git_commit, git_clone
         ])
         .run(tauri::generate_context!())
         .expect("error while running Project Hub");
