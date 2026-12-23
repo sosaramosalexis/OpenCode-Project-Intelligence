@@ -41,3 +41,6 @@ The product foundation and Tauri technology decision are documented. An initial 
 ## One Hub, multiple workspaces
 
 The product is one desktop application and one shared dashboard. General and Gaming are workspace modes selected for the active project, with a per-project manual override. Gaming adds Godot and Forge modules to the shared shell; it does not duplicate generic project, Git, task, build, activity, settings, or updater functionality. The `projects` branch owns the shared application and `gaming` is a downstream extension lane.
+
+
+The shared Hub source now includes an active-project selector, automatic Godot root-marker detection, and a persisted General/Gaming/Auto workspace switcher. This source change has not yet been compiled or run on Windows/Ubuntu. Godot manager, Forge, Git workflows, task runner, activity history, and self-update remain planned until implemented and verified.
