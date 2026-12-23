@@ -80,7 +80,32 @@ Acceptance:
 - Hub never replaces itself with an unvalidated artifact.
 - User project registrations and settings survive updates.
 
-## P6 — Cross-platform support and polish
+## P6 — Gaming workspace and Godot integration
+Deliver:
+- Gaming workspace mode in the same Hub shell, selected from project classification or explicit user override.
+- Godot project detection, version discovery, project creation templates, engine/export-template management, and real editor launch workflows.
+- Shared project/Git/task/build/activity services remain the same; no second dashboard.
+
+Acceptance:
+- Register unrelated software and Godot projects and verify the correct workspace mode is selected.
+- Override a project's mode and confirm it persists across restarts and relinking.
+- Exercise Godot detection and launch on supported local hosts; report missing engine/templates accurately.
+- Verify Gaming mode does not fork or regress shared Hub workflows.
+
+## P7 — Reusable Forge creative workspace
+Deliver:
+- Engine-independent Forge core with editor/player mode, camera controller, object selection, preview placement, manipulation, snapping, duplication, deletion, grouping, undo/redo, and scene persistence.
+- Godot adapter and game-specific asset/object catalogs, placement rules, and save/load integration.
+- Reusable extension contract for future game projects.
+
+Acceptance:
+- Build and edit a real test scene in a Godot project.
+- Save, close, reopen, and verify the world state.
+- Test camera and object placement behavior with actual mouse/keyboard input.
+- Verify each editing operation has undo/redo and preserves scene integrity.
+- Do not claim Halo 3 Forge parity without documented behavioral comparison and local gameplay validation.
+
+## P8 — Cross-platform support and polish
 Deliver:
 - Linux support, then other platforms if justified.
 - Platform-specific packaging and process/path adapters.
@@ -93,3 +118,8 @@ Acceptance:
 ## Release policy
 
 A checkpoint is complete only when implementation, tests, documentation, and a user-visible verification path are delivered. A mockup, static dashboard, or disabled button is not a completed checkpoint. Do not begin the next checkpoint while a critical safety or data-loss defect remains open.
+
+
+## Unified product architecture decision — 2026-12-23
+
+One Hub application and one dashboard shell are required. General and Gaming are workspace modes for the active project, not separate applications. Gaming and Forge are modules/extensions over the shared shell and services. The user may override detected mode per project. Full architecture: [MODULAR-WORKSPACE-ARCHITECTURE.md](MODULAR-WORKSPACE-ARCHITECTURE.md).
