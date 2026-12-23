@@ -3,17 +3,18 @@
 This roadmap describes intended work. A phase is **planned** until its acceptance criteria have been implemented and verified in the repository and on a real supported environment.
 
 ## P0 — Product and technical foundation
-**Status: specification started**
+**Status: product foundation and technology decision recorded; target-platform validation pending**
 
 Deliver:
 - Product scope, non-goals, safety rules, and architecture.
-- Platform and UI framework decision record based on a small technical spike.
+- Platform and UI framework decision record based on official framework documentation and architecture/security review. (Recorded in ADR-001; build/runtime validation remains open.)
 - Repository conventions, test strategy, release/versioning approach, and checkpoint discipline.
 - Explicit separation between Hub core and domain-specific extensions.
 
 Acceptance:
 - Architecture and product boundaries are reviewed.
-- No framework choice is made solely by preference; the decision records evidence for packaging, process management, cross-platform support, and maintainability.
+- Framework choice and evidence are recorded in ADR-001, including packaging, process management, cross-platform support, security boundaries, and maintainability.
+- Windows and Ubuntu target-platform build/runtime validation is completed before P0 is closed.
 - Each subsequent checkpoint has testable acceptance criteria.
 
 ## P1 — Installable Hub and project registry
