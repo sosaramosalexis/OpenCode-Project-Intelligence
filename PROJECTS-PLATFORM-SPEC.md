@@ -88,7 +88,7 @@ The Hub is a deterministic project operations tool, not an AI agent. Routine ope
 
 ## Initial platform strategy
 
-Build a cross-platform local application with a UI separated from a reusable operations core. Select the UI framework only after a small, evidence-based platform spike confirms packaging, process handling, Git integration, and update behavior on the target operating systems. Windows is the first reference environment because the existing workflow already uses PowerShell and Windows; Linux support must be designed in, not bolted on later.
+Use Tauri 2 + React + TypeScript + Vite with a Rust backend, as recorded in [ADR-001](docs/decisions/ADR-001-desktop-technology.md). The first-class desktop targets are Windows 10/11 x64 and Ubuntu Desktop x64. Rust owns Git, filesystem, process, registry, logging, and updater operations; the frontend receives only narrow typed commands and events. Git is invoked as an installed executable with argument-safe process APIs. Use versioned per-user JSON settings initially. macOS is not in the initial release scope. Cross-platform builds and runtime behavior still require validation on actual Windows and Ubuntu environments before P0 is closed.
 
 ## Definition of done
 
