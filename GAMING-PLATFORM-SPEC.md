@@ -4,7 +4,7 @@
 
 Build a reusable game-development environment on top of the Universal Project Hub. It prepares and manages Godot installations and projects, applies consistent project organization and AI-agent context, and provides a reusable in-game level-building framework inspired by the workflow and interaction model of Halo 3 Forge.
 
-The Gaming product is a specialization of the Hub, not a second independent dashboard. Shared project registration, Git operations, task execution, activity, diagnostics, and self-update belong to the Projects product and must be reused.
+Gaming is a workspace mode and set of domain modules inside the one Universal Project Hub application, not a second independent dashboard. Shared project registration, Git operations, task execution, builds, activity, diagnostics, settings, and self-update belong to the shared Hub core and must be reused.
 
 ## Product outcomes
 
@@ -98,7 +98,7 @@ The goal is a high-fidelity recreation of the *interaction model* and building w
 
 ## Non-goals
 
-- Gaming does not replace the Universal Project Hub.
+- Gaming does not replace or fork the Universal Project Hub.
 - It is not a general-purpose 3D engine or replacement for Godot Editor.
 - It does not generate a complete game automatically from a prompt.
 - It does not force Forge into projects that do not need a map editor.
@@ -107,3 +107,8 @@ The goal is a high-fidelity recreation of the *interaction model* and building w
 ## Definition of done
 
 A new Godot project can be created through the Hub with a verified engine version, consistent structure, Git integration, and project-specific agent context. When Forge is enabled, a user can build and persist a map entirely inside the game using the supported interaction model and item catalogue. Every advertised operation must work; no placeholder editor menus or mock object libraries.
+
+
+## Unified workspace integration
+
+The Gaming workspace is selected for a Godot project by automatic detection or by a persisted per-project override in the shared Hub. The same application shell, project selector, registry, Git/task/build services, activity, and settings remain in place. Gaming adds only Godot-specific modules and the optional Forge creative workspace. See [MODULAR-WORKSPACE-ARCHITECTURE.md](docs/MODULAR-WORKSPACE-ARCHITECTURE.md) for the shared module contract and Forge core/adapter boundary.
