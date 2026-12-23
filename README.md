@@ -12,9 +12,9 @@ The Hub is deterministic software, not an AI agent. Routine operations must work
 
 - `main`: shared Project Intelligence methodology, Skill, and reusable core guidance.
 - `projects`: universal local project dashboard and operations engine.
-- `gaming`: Godot-specific environment, project generation, and reusable Forge framework; based on the Projects product.
+- `gaming`: downstream development lane for Godot-specific modules and reusable Forge integration on top of the same Hub; it does not contain a second dashboard.
 
-See [branch strategy](docs/BRANCH-STRATEGY.md), [product specification](PROJECTS-PLATFORM-SPEC.md), [architecture](docs/PROJECTS-ARCHITECTURE.md), [roadmap](docs/PROJECTS-ROADMAP.md), and [checkpoint log](docs/PROJECTS-CHECKPOINTS.md).
+See [modular workspace architecture](docs/MODULAR-WORKSPACE-ARCHITECTURE.md), [branch strategy](docs/BRANCH-STRATEGY.md), [product specification](PROJECTS-PLATFORM-SPEC.md), [architecture](docs/PROJECTS-ARCHITECTURE.md), [roadmap](docs/PROJECTS-ROADMAP.md), and [checkpoint log](docs/PROJECTS-CHECKPOINTS.md).
 
 ## Core requirements
 
@@ -36,3 +36,8 @@ The Project Intelligence Skill and conventions remain reusable across all reposi
 ## Current status
 
 The product foundation and Tauri technology decision are documented. An initial desktop application implementation is committed under `apps/project-hub/`, with project registration, persistent local registry, folder opening, relinking, and safe unregister. Native builds and Windows/Ubuntu runtime verification remain pending. Git synchronization, task execution, builds, activity history, and self-update are still planned.
+
+
+## One Hub, multiple workspaces
+
+The product is one desktop application and one shared dashboard. General and Gaming are workspace modes selected for the active project, with a per-project manual override. Gaming adds Godot and Forge modules to the shared shell; it does not duplicate generic project, Git, task, build, activity, settings, or updater functionality. The `projects` branch owns the shared application and `gaming` is a downstream extension lane.
