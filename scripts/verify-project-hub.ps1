@@ -14,7 +14,9 @@ try {
 
     Write-Host "==> Ensuring the Project Hub Windows icon exists"
     & (Join-Path $repoRoot "scripts\generate-project-hub-icon.ps1")
-    if ($LASTEXITCODE -ne 0) { throw "Project Hub icon generation failed with exit code $LASTEXITCODE" }
+    if (-not (Test-Path (Join-Path $hub "src-tauri\icons\icon.ico"))) {
+        throw "Project Hub icon generation did not produce icons\icon.ico."
+    }
 
     Push-Location $hub
     try {
