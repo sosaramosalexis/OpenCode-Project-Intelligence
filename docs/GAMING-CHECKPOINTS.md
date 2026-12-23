@@ -14,7 +14,7 @@ For every checkpoint record:
 
 - Branch: `gaming`
 - Parent: `projects`
-- Product state: planning/specification foundation.
+- Product state: specification plus inherited shared Hub source with project workspace detection/switching.
 - Godot manager: not implemented.
 - Project generator: not implemented.
 - Forge framework: not implemented in this branch.
@@ -45,7 +45,16 @@ Treat these as critical regressions:
 
 ## Shared Hub implementation inherited — 2026-12-23
 
-The Gaming branch now includes the initial shared Hub source under `apps/project-hub/`, synchronized from Projects. Implemented in source: project folder registration/listing, persistent per-user registry, folder opening, relinking, and unregister without deleting project files. This is inherited functionality, not a Gaming-specific implementation. Native build/runtime verification is pending. Godot engine management, project generation, and Forge remain unimplemented.
+The Gaming branch includes the shared Hub source under `apps/project-hub/`, synchronized from Projects. Implemented in source: project folder registration/listing, persistent per-user registry, folder opening, relinking, unregister without deleting project files, automatic Godot root-marker detection, and persisted per-project General/Gaming/Auto mode switching. This is inherited shared functionality, not a Gaming-specific implementation. Native build/runtime verification is pending. Godot engine management, project generation, and Forge remain unimplemented.
+
+## Unified workspace decision — 2026-12-23
+
+- Gaming is a workspace mode in the same Hub, not a second dashboard.
+- `projects` remains the source of truth for shared shell and generic services; `gaming` adds domain modules and adapters.
+- Added shared modular workspace architecture document and synchronized the mode-switcher implementation from Projects.
+- Mode detection recognizes a root `project.godot`; manual overrides persist in the Hub registry. More project-manifest support may be added when needed.
+- No Godot manager or Forge functionality is claimed complete.
+
 
 ## Change discipline
 
