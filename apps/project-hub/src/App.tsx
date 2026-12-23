@@ -24,6 +24,7 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [gitStatus, setGitStatus] = useState<GitStatus | null>(null);
+  const [gitError, setGitError] = useState("");
   const [gitBranches, setGitBranches] = useState<string[]>([]);
   const [gitDiff, setGitDiff] = useState("");
   const [gitStagedDiff, setGitStagedDiff] = useState("");
@@ -62,7 +63,7 @@ function App() {
   }, [refresh]);
 
   const refreshGit = useCallback(async () => {
-    if (!activeProject?.available) { setGitStatus(null); setGitBranches([]); setGitDiff(""); setGitStagedDiff(""); setGitHistory([]); return; }
+    if (!activeProject?.available) { setGitStatus(null); setGitError(""); setGitBranches([]); setGitDiff(""); setGitStagedDiff(""); setGitHistory([]); return; }
     try {
       const [status, branches, diff, stagedDiff, history] = await Promise.all([
         invoke<GitStatus>("git_inspect", { path: activeProject.path }),
@@ -71,8 +72,8 @@ function App() {
         invoke<string>("git_diff", { path: activeProject.path, staged: true }),
         invoke<GitCommit[]>("git_history", { path: activeProject.path }),
       ]);
-      setGitStatus(status); setGitBranches(branches); setGitDiff(diff); setGitStagedDiff(stagedDiff); setGitHistory(history);
-    } catch (error) { setGitStatus(null); setGitBranches([]); setGitDiff(""); setGitStagedDiff(""); setNotice({ kind: "error", message: String(error) }); }
+      setGitStatus(status); setGitError(""); setGitBranches(branches); setGitDiff(diff); setGitStagedDiff(stagedDiff); setGitHistory(history);
+    } catch (error) { setGitStatus(null); setGitError(String(error)); setGitBranches([]); setGitDiff(""); setGitStagedDiff(""); }
   }, [activeProject]);
 
   useEffect(() => { void refreshGit(); }, [refreshGit]);
@@ -254,7 +255,7 @@ function App() {
       </section>
       {activeProject && activeProject.available && <section className="git-panel">
         <div className="section-heading"><div><h2>Git repository</h2><p className="muted">Real repository state and explicitly initiated Git operations</p></div><button className="secondary" onClick={() => void refreshGit()} disabled={gitBusy}>Refresh Git</button></div>
-        {!gitStatus ? <div className="empty compact"><p>Git status unavailable. Confirm Git is installed and this project belongs to a repository.</p></div> : <>
+        {!gitStatus ? <div className="empty compact"><p>{gitError || "Git status unavailable. Confirm Git is installed and this project belongs to a repository."}</p></div> : <>
           <div className="git-summary">
             <div><small>BRANCH</small><strong>{gitStatus.branch ?? "Detached HEAD"}</strong></div>
             <div><small>UPSTREAM</small><strong>{gitStatus.upstream ?? "Not configured"}</strong></div>
