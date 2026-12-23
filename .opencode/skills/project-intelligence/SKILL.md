@@ -43,7 +43,8 @@ Prefer current, trustworthy documentation in the target project over duplicated 
 ## 4. Apply the right workflow
 
 - New project: establish only useful structure, instructions, commands, decisions, and roadmap.
-- Existing project adoption: inspect first, preserve useful architecture, and adapt the template to the actual stack.
+- Existing project adoption: inspect first, preserve useful architecture, and adapt the workflow to the actual stack.
+- Explicit adoption request (for example, “Apply Project Intelligence to this project”): execute the complete adoption procedure in references/PROJECT-ADOPTION.md. Treat this as authorization for routine, non-destructive documentation and instruction changes; do not stop at an audit or proposed plan.
 - Focused feature or bug: investigate the affected path and related tests; do not run a full audit.
 - Documentation task: inspect source only where claims need verification.
 - Dependency task: inspect manifests, lockfiles, compatibility, and relevant install/build commands.
