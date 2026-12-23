@@ -58,7 +58,7 @@ Not yet verified:
 - Native application packaging and launch on Windows and Ubuntu.
 - Real multi-project persistence/relink workflow on a target machine.
 
-The UI deliberately does not expose Git, task-runner, build, or updater controls until those features are implemented in later checkpoints.
+At the original P1 baseline, Git, task-runner, build, and updater controls were intentionally absent. Git controls have since been added under P2 source implementation; task-runner, build, and updater controls remain absent until their own implementations exist.
 
 ## Change discipline
 
