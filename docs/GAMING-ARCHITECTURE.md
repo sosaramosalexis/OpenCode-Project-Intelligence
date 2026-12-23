@@ -88,3 +88,10 @@ Create a controlled comparison matrix for the Forge interaction benchmark:
 - Selection/deselection and cancel behavior.
 
 Record observed behavior and test results. Treat user-provided reference footage or descriptions as the source for target behavior; do not infer undocumented details as facts.
+
+
+## Shared desktop implementation
+
+The inherited Universal Project Hub application lives in `apps/project-hub/` and uses the stack selected in [ADR-001](decisions/ADR-001-desktop-technology.md): Tauri 2, React, TypeScript, Vite, and a Rust backend. Gaming must extend this application through a Godot-specific module rather than creating a separate dashboard or duplicating its project registry/Git/task services.
+
+The current shared Hub source implements local project registration, listing, folder opening, relinking, and unregistering without deleting source files. Its native build and target-machine validation are still pending. Do not describe Git synchronization, task execution, Hub updating, or Godot management as implemented until their checkpoints are delivered.
