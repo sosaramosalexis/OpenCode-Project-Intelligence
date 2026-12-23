@@ -119,3 +119,12 @@ Not verified yet:
 - Git operation streaming/cancellation and activity-log persistence belong to later checkpoints.
 
 P2 is therefore implemented in source but not accepted/closed. Do not mark the checkpoint complete until tests and the local bare-remote acceptance workflow actually pass.
+
+## Local verification harness — 2026-12-23
+
+Added one-command verification scripts for both supported host families:
+
+- Windows PowerShell: scripts/verify-project-hub.ps1
+- Ubuntu: scripts/verify-project-hub.sh
+
+Each script checks required tool availability, installs npm dependencies, runs the frontend build and Rust test suite, then attempts the native Tauri package build. The scripts do not install OS packages, alter credentials, or modify project source. They have not been executed yet because this session has no connected shell on the user's Windows/Ubuntu host.
