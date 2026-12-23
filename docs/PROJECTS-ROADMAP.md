@@ -33,6 +33,8 @@ Acceptance:
 - No project source files are modified by registration.
 
 ## P2 — Git and GitHub operations
+**Status: core Git command/UI source implementation committed; compilation, automated tests, and local bare-remote acceptance execution pending.**
+
 Deliver:
 - Repository inspection, branch/upstream/status, ahead/behind, staged/unstaged/untracked changes, diff, history.
 - Clone, fetch, pull, create/switch branch, commit, push.
