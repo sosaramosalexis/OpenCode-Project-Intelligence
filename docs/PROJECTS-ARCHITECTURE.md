@@ -98,3 +98,19 @@ Repository contents, README files, task definitions, scripts, logs, and remote d
 - UI tests for disabled, running, failed, cancelled, and success states.
 - End-to-end tests covering clone/register → inspect → edit → commit → push/pull → run task → inspect logs.
 - Update tests covering validation failure, interrupted download, successful replacement, configuration preservation, and rollback.
+ 
+
+## Selected implementation stack (ADR-001)
+
+The selected desktop stack is Tauri 2 + React + TypeScript + Vite, with Rust owning all privileged/local operations. See docs/decisions/ADR-001-desktop-technology.md for rationale, security boundaries, platform scope, trade-offs, and validation requirements.
+
+Implementation boundaries:
+- React renders state and invokes narrow typed Tauri commands; it does not execute Git or arbitrary shell commands.
+- Rust application services own project registry, filesystem access, Git orchestration, configured task execution, activity logging, and updater integration.
+- Git operations use the installed Git executable through argument-safe process APIs and explicit working directories.
+- The first supported desktop targets are Windows 10/11 x64 and Ubuntu Desktop x64. macOS is out of initial scope.
+- The Linux desktop build must account for WebKitGTK/system package prerequisites; Windows must account for WebView2.
+- The initial registry/settings store is versioned per-user JSON. Do not introduce a database without measured need.
+- Production updates must use signed artifacts. Signing secrets remain outside GitHub source and application data.
+
+The Tauri shell plugin is not a general-purpose command gateway. Do not expose unrestricted shell execution to the frontend.
