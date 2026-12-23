@@ -75,3 +75,22 @@ Never mark an item complete based only on documentation or an intended design. I
 - Clarified branch roles: `projects` owns shared Hub code; `gaming` adds Gaming/Forge modules and must not duplicate shared shell/services.
 - Added `docs/MODULAR-WORKSPACE-ARCHITECTURE.md` and aligned architecture, branch strategy, platform spec, and roadmap.
 - This is an architecture/documentation checkpoint only. No mode switcher, Godot manager, or Forge feature is claimed implemented yet.
+
+
+## Unified workspace mode implementation — 2026-12-23
+
+Implemented in the shared Hub source on `projects`:
+- Added workspace-mode detection from a root-level `project.godot` marker.
+- Added per-project General/Gaming override persisted in the Hub registry, with Auto mode restoring detection.
+- Added an active-project selector and workspace-mode switcher to the existing shared dashboard.
+- Added registry schema version 2 with a compatibility migration path for schema version 1; existing registrations retain their paths and receive automatic detection unless overridden.
+- Added Rust unit tests for Godot detection, General fallback, old registry deserialization, and persisted overrides.
+- Synced the same shared app/backend implementation into `gaming`; the Gaming branch now consumes the same Hub source instead of keeping a separate dashboard implementation.
+
+Not verified in this environment:
+- Rust compilation and unit-test execution.
+- TypeScript compilation and Vite production build.
+- Tauri runtime behavior and registry migration on Windows and Ubuntu.
+- Detection against the user's actual Godot project folders.
+
+This checkpoint implements the mode selector and project classification only. Godot installation/version management, project scaffolding, Forge editor/runtime, Git operations, task runner, activity history, and updater are not claimed implemented by this change.
