@@ -48,7 +48,7 @@ Implemented in `apps/project-hub/`:
 - Tauri 2 + React + TypeScript + Vite application source and desktop configuration.
 - Native folder selection.
 - Per-user versioned JSON project registry.
-- Register/list project folders, open folder, relink moved folder, and unregister without deleting files.
+- Register/list project folders, detect missing paths, open available folders, relink moved folders, and unregister without deleting files.
 - Duplicate-folder and invalid-directory checks.
 - Initial Rust unit tests for project naming and registry serialization/schema handling.
 
