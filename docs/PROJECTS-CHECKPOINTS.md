@@ -16,8 +16,8 @@ For every checkpoint, record:
 
 - Branch: `projects`
 - Parent: `main`
-- Product state: planning/specification foundation.
-- Hub implementation: not started.
+- Product state: shared Hub architecture and initial desktop source implementation committed.
+- Hub implementation: project registry foundation implemented in source; native build/runtime verification pending.
 - Selected stack: Tauri 2 + React + TypeScript + Vite; Rust backend (ADR-001 recorded).
 - Initial desktop targets: Windows 10/11 x64 and Ubuntu Desktop x64; actual build/runtime validation is pending.
 - No dashboard functionality should be represented as implemented at this stage.
@@ -63,3 +63,15 @@ The UI deliberately does not expose Git, task-runner, build, or updater controls
 ## Change discipline
 
 Never mark an item complete based only on documentation or an intended design. Implementation checkboxes require code and relevant test evidence. Keep this file current at the end of each meaningful checkpoint.
+
+
+## Architecture decision update — 2026-12-23
+
+- Adopted one Universal Project Hub application with one shared dashboard shell.
+- General and Gaming are project workspace modes, not separate dashboards or products.
+- Defined automatic Godot project detection, persisted per-project mode override, and optional versioned project manifest.
+- Defined a typed module contract so the shell only exposes modules with implemented operations and checked prerequisites.
+- Defined Forge as a reusable creative module with an engine-independent core and game-specific adapters; Godot is the first adapter.
+- Clarified branch roles: `projects` owns shared Hub code; `gaming` adds Gaming/Forge modules and must not duplicate shared shell/services.
+- Added `docs/MODULAR-WORKSPACE-ARCHITECTURE.md` and aligned architecture, branch strategy, platform spec, and roadmap.
+- This is an architecture/documentation checkpoint only. No mode switcher, Godot manager, or Forge feature is claimed implemented yet.
