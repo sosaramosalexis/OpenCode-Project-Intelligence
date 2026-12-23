@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HUB="$ROOT/apps/project-hub"
 for tool in git node npm cargo rustc; do
   if ! command -v "$tool" >/dev/null 2>&1; then
