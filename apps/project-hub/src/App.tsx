@@ -14,6 +14,8 @@ type Project = {
 };
 
 type Notice = { kind: "success" | "error"; message: string };
+type GitStatus = { repositoryRoot: string; branch: string | null; upstream: string | null; ahead: number; behind: number; clean: boolean; changes: { indexStatus: string; worktreeStatus: string; path: string }[]; rawStatus: string };
+type GitCommit = { hash: string; shortHash: string; author: string; date: string; subject: string };
 
 function App() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -21,6 +23,17 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [gitStatus, setGitStatus] = useState<GitStatus | null>(null);
+  const [gitBranches, setGitBranches] = useState<string[]>([]);
+  const [gitDiff, setGitDiff] = useState("");
+  const [gitStagedDiff, setGitStagedDiff] = useState("");
+  const [cloneUrl, setCloneUrl] = useState("");
+  const [cloneFolder, setCloneFolder] = useState("");
+  const [cloneParent, setCloneParent] = useState("");
+  const [gitHistory, setGitHistory] = useState<GitCommit[]>([]);
+  const [branchName, setBranchName] = useState("");
+  const [commitMessage, setCommitMessage] = useState("");
+  const [gitBusy, setGitBusy] = useState(false);
 
   const activeProject = useMemo(
     () => projects.find((project) => project.id === activeProjectId) ?? null,
@@ -47,6 +60,56 @@ function App() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  const refreshGit = useCallback(async () => {
+    if (!activeProject?.available) { setGitStatus(null); setGitBranches([]); setGitDiff(""); setGitStagedDiff(""); setGitHistory([]); return; }
+    try {
+      const [status, branches, diff, stagedDiff, history] = await Promise.all([
+        invoke<GitStatus>("git_inspect", { path: activeProject.path }),
+        invoke<string[]>("git_branches", { path: activeProject.path }),
+        invoke<string>("git_diff", { path: activeProject.path, staged: false }),
+        invoke<string>("git_diff", { path: activeProject.path, staged: true }),
+        invoke<GitCommit[]>("git_history", { path: activeProject.path }),
+      ]);
+      setGitStatus(status); setGitBranches(branches); setGitDiff(diff); setGitStagedDiff(stagedDiff); setGitHistory(history);
+    } catch (error) { setGitStatus(null); setGitBranches([]); setGitDiff(""); setGitStagedDiff(""); setNotice({ kind: "error", message: String(error) }); }
+  }, [activeProject]);
+
+  useEffect(() => { void refreshGit(); }, [refreshGit]);
+
+
+  async function cloneRepository() {
+    if (!cloneUrl.trim() || !cloneParent || !cloneFolder.trim()) return;
+    const separator = cloneParent.includes("\\") ? "\\" : "/";
+    const destination = cloneParent.replace(/[\\/]+$/, "") + separator + cloneFolder.trim();
+    setGitBusy(true); setNotice(null);
+    try {
+      const result = await invoke<string>("git_clone", { url: cloneUrl.trim(), destination });
+      const project = await invoke<Project>("add_project", { path: destination });
+      setProjects((current) => [...current, project]);
+      setActiveProjectId(project.id);
+      setCloneUrl(""); setCloneFolder(""); setCloneParent("");
+      setNotice({ kind: "success", message: result + " Project registered in the Hub." });
+    } catch (error) { setNotice({ kind: "error", message: String(error) }); }
+    finally { setGitBusy(false); }
+  }
+
+  async function chooseCloneParent() {
+    const selected = await open({ directory: true, multiple: false, title: "Choose where to clone the repository" });
+    if (typeof selected === "string") setCloneParent(selected);
+  }
+
+  async function runGit(action: string, args: Record<string, unknown> = {}) {
+    if (!activeProject) return;
+    setGitBusy(true); setNotice(null);
+    try {
+      const result = await invoke<string>(action, { path: activeProject.path, ...args });
+      setNotice({ kind: "success", message: result });
+      await refreshGit();
+    } catch (error) { setNotice({ kind: "error", message: String(error) }); }
+    finally { setGitBusy(false); }
+  }
+
 
   async function addProject() {
     const selected = await open({ directory: true, multiple: false, title: "Select a project folder" });
@@ -175,6 +238,60 @@ function App() {
       </section>
 
       {notice && <div className={`notice ${notice.kind}`} role="status">{notice.message}<button onClick={() => setNotice(null)} aria-label="Dismiss">×</button></div>}
+
+
+      <section className="git-panel">
+
+        <div className="git-card clone-card">
+          <h3>Clone repository</h3>
+          <p className="muted">Uses your existing Git Credential Manager or SSH agent. Do not put passwords or tokens in the URL.</p>
+          <input value={cloneUrl} onChange={(event) => setCloneUrl(event.target.value)} placeholder="https://github.com/owner/repository.git or git@github.com:owner/repository.git" />
+          <div className="branch-create"><input value={cloneFolder} onChange={(event) => setCloneFolder(event.target.value)} placeholder="Folder name" /><button className="secondary small" onClick={() => void chooseCloneParent()} disabled={gitBusy}>Choose location</button></div>
+          {cloneParent && <p className="muted">Parent folder: {cloneParent}</p>}
+          <button className="primary small" onClick={() => void cloneRepository()} disabled={gitBusy || !cloneUrl.trim() || !cloneFolder.trim() || !cloneParent}>Clone and register</button>
+        </div>
+
+      </section>
+      {activeProject && activeProject.available && <section className="git-panel">
+        <div className="section-heading"><div><h2>Git repository</h2><p className="muted">Real repository state and explicitly initiated Git operations</p></div><button className="secondary" onClick={() => void refreshGit()} disabled={gitBusy}>Refresh Git</button></div>
+        {!gitStatus ? <div className="empty compact"><p>Git status unavailable. Confirm Git is installed and this project belongs to a repository.</p></div> : <>
+          <div className="git-summary">
+            <div><small>BRANCH</small><strong>{gitStatus.branch ?? "Detached HEAD"}</strong></div>
+            <div><small>UPSTREAM</small><strong>{gitStatus.upstream ?? "Not configured"}</strong></div>
+            <div><small>REMOTE STATUS</small><strong>{gitStatus.ahead} ahead · {gitStatus.behind} behind</strong></div>
+            <div><small>WORKING TREE</small><strong>{gitStatus.clean ? "Clean" : gitStatus.changes.length + " changed file(s)"}</strong></div>
+          </div>
+          <div className="git-actions">
+            <button className="secondary small" onClick={() => void runGit("git_fetch")} disabled={gitBusy}>Fetch</button>
+            <button className="secondary small" onClick={() => { if (window.confirm("Pull with --ff-only? Local changes block this operation.")) void runGit("git_pull"); }} disabled={gitBusy || !gitStatus.upstream}>Pull (fast-forward only)</button>
+            <button className="secondary small" onClick={() => { if (window.confirm("Push this branch to its configured upstream?")) void runGit("git_push"); }} disabled={gitBusy || !gitStatus.upstream}>Push</button>
+            <button className="secondary small" onClick={() => { if (window.confirm("Stage all current changes? Review the diff before committing.")) void runGit("git_stage"); }} disabled={gitBusy || gitStatus.clean}>Stage all changes</button>
+            <button className="secondary small" onClick={() => { if (window.confirm("Unstage all changes? Working files will be preserved.")) void runGit("git_unstage"); }} disabled={gitBusy}>Unstage all</button>
+          </div>
+          <div className="git-grid">
+            <div className="git-card">
+              <h3>Changes</h3>
+              {gitStatus.changes.length === 0 ? <p className="muted">No uncommitted changes.</p> : <ul className="git-change-list">{gitStatus.changes.map((change) => <li key={change.path}><code>{change.indexStatus}{change.worktreeStatus}</code><span>{change.path}</span></li>)}</ul>}
+              <h3>Unstaged diff</h3>
+              <pre className="git-output">{gitDiff || "No unstaged diff."}</pre>
+              <h3>Staged diff (review before commit)</h3>
+              <pre className="git-output">{gitStagedDiff || "No staged diff."}</pre>
+            </div>
+            <div className="git-card">
+              <h3>Branches</h3>
+              <div className="branch-create"><input value={branchName} onChange={(event) => setBranchName(event.target.value)} placeholder="New branch name" /><button className="secondary small" disabled={gitBusy || !branchName.trim() || !gitStatus.clean} onClick={() => void runGit("git_create_branch", { name: branchName }).then(() => setBranchName(""))}>Create</button></div>
+              <select className="branch-select" value={gitStatus.branch ?? ""} onChange={(event) => { if (window.confirm("Switch to " + event.target.value + "? Local changes must be committed first.")) void runGit("git_switch_branch", { name: event.target.value }); }} disabled={gitBusy || !gitStatus.clean}>
+                {gitBranches.map((branch) => <option key={branch} value={branch}>{branch}</option>)}
+              </select>
+              <h3>Commit staged changes</h3>
+              <textarea value={commitMessage} onChange={(event) => setCommitMessage(event.target.value)} placeholder="Commit message" rows={3} />
+              <button className="primary small" disabled={gitBusy || !commitMessage.trim()} onClick={() => { if (window.confirm("Create a commit from staged changes? Review staged changes first.")) void runGit("git_commit", { message: commitMessage }).then(() => setCommitMessage("")); }}>Commit staged</button>
+              <h3>Recent history</h3>
+              <ul className="git-history">{gitHistory.slice(0, 8).map((item) => <li key={item.hash}><code>{item.shortHash}</code><span>{item.subject}</span><small>{item.author} · {item.date}</small></li>)}</ul>
+            </div>
+          </div>
+        </>}
+      </section>}
 
       <section className="section-heading"><div><h2>Project workspace</h2><p className="muted">Select a project to change its active workspace</p></div><button className="secondary" onClick={() => void refresh()} disabled={loading || busy}>↻ Refresh</button></section>
 
