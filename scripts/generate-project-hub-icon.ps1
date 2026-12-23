@@ -6,7 +6,7 @@ $iconPath = Join-Path $iconDirectory "icon.ico"
 
 if (Test-Path $iconPath) {
     Write-Host "Project Hub icon already exists: $iconPath"
-    exit 0
+    return
 }
 
 New-Item -ItemType Directory -Force -Path $iconDirectory | Out-Null
