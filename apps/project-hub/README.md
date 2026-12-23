@@ -58,3 +58,10 @@ From the apps/project-hub directory:
 - npm run check — runs both checks.
 
 These commands have been added but have not yet been executed against a Windows or Ubuntu host in this work session.
+
+## One-command host verification
+
+- Windows PowerShell: from the repository root run `./scripts/verify-project-hub.ps1`.
+- Ubuntu: from the repository root run `bash ./scripts/verify-project-hub.sh`.
+
+The scripts install npm dependencies, run the TypeScript/Vite build and Rust tests, then attempt a native Tauri package build. They do not install system prerequisites or change Git credentials. A failed step stops the script and reports the failing command.
