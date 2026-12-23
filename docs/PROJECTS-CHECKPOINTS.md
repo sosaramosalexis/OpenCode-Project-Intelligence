@@ -18,8 +18,8 @@ For every checkpoint, record:
 - Parent: `main`
 - Product state: planning/specification foundation.
 - Hub implementation: not started.
-- UI framework: intentionally undecided pending P0 technical spike.
-- Supported runtime platforms: not yet declared.
+- Selected stack: Tauri 2 + React + TypeScript + Vite; Rust backend (ADR-001 recorded).
+- Initial desktop targets: Windows 10/11 x64 and Ubuntu Desktop x64; actual build/runtime validation is pending.
 - No dashboard functionality should be represented as implemented at this stage.
 
 ## P0 acceptance checklist
@@ -30,9 +30,17 @@ For every checkpoint, record:
 - [x] Define Git mutation safety contract.
 - [x] Define task execution safety contract.
 - [x] Establish staged roadmap and acceptance criteria.
-- [ ] Record UI framework/platform decision after technical spike.
-- [ ] Define release packaging and update trust model in a decision record.
-- [ ] Review this foundation against the actual target machines and workflows.
+- [x] Record UI framework/platform decision and evidence in ADR-001.
+- [x] Define signed updater direction and private-key handling in ADR-001.
+- [ ] Validate build, launch, native dialogs, storage paths, process streaming, and Git integration on Windows and Ubuntu.
+
+## P0 progress update — 2026-12-23
+
+- Recorded ADR-001 selecting Tauri 2 + React + TypeScript + Vite with Rust-owned local operations.
+- Selected Windows 10/11 x64 and Ubuntu Desktop x64 as initial desktop targets.
+- Chose installed Git CLI, versioned per-user JSON configuration, narrow typed frontend/backend commands, and signed updater artifacts.
+- Reviewed current official Tauri architecture, command bridge, shell security scope, updater signing, and platform prerequisites.
+- No application runtime has been built or tested on the user's machines yet; platform validation remains open.
 
 ## Change discipline
 
