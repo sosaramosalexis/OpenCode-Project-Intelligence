@@ -223,10 +223,11 @@ function App() {
         </nav>
         <div className="top-actions">
           <span className="local-indicator"><i /> Local workspace</span>
-          <button className="primary" onClick={() => void addProject()} disabled={busy}>＋ Add project</button>
+          {activeView === "dashboard" && <button className="primary" onClick={() => void addProject()} disabled={busy}>＋ Add project</button>}
         </div>
       </header>
 
+      {activeView === "dashboard" ? <>
       <section className="workspace-bar">
         <div className="switcher-field project-switcher">
           <label htmlFor="active-project">ACTIVE PROJECT</label>
@@ -248,7 +249,6 @@ function App() {
         </div>
       </section>
 
-      {activeView === "dashboard" ? <>
       <section className="welcome">
         <div>
           <p className="eyebrow">{activeProject?.workspaceMode === "gaming" ? "GAMING WORKSPACE" : "PROJECT WORKSPACE"}</p>
