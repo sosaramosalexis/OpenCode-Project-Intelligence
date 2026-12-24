@@ -130,3 +130,8 @@ One Hub application and one dashboard shell are required. General and Gaming are
 ## Unified workspace architecture implementation note — 2026-12-23
 
 The shared source now includes root-level Godot project detection, a persisted per-project General/Gaming override, an Auto mode, and an active-project/workspace selector. This is source implementation only; build/runtime validation is pending. See [MODULAR-WORKSPACE-ARCHITECTURE.md](MODULAR-WORKSPACE-ARCHITECTURE.md). The remaining Gaming modules and Forge are tracked in P6 and P7 and must be implemented before being exposed as functional navigation/actions.
+
+
+## Settings and About navigation implementation note — 2026-12-23
+
+The shared Hub now includes functional Projects, Settings, and About navigation. Settings documents the trusted GitHub Releases update channel and clearly reports that in-app installation is not enabled yet. About displays the current application version and platform/technology details. This is UI/navigation source only; it does not claim to check, download, or install updates. P5 remains open until signed release publishing, artifact verification, staged installation, configuration preservation, and rollback are implemented and tested.
