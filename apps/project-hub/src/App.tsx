@@ -16,8 +16,10 @@ type Project = {
 type Notice = { kind: "success" | "error"; message: string };
 type GitStatus = { repositoryRoot: string; branch: string | null; upstream: string | null; ahead: number; behind: number; clean: boolean; changes: { indexStatus: string; worktreeStatus: string; path: string }[]; rawStatus: string };
 type GitCommit = { hash: string; shortHash: string; author: string; date: string; subject: string };
+type HubView = "dashboard" | "settings" | "about";
 
 function App() {
+  const [activeView, setActiveView] = useState<HubView>("dashboard");
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProjectId, setActiveProjectId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -214,6 +216,11 @@ function App() {
     <main className="shell">
       <header className="topbar">
         <div className="brand"><span className="brand-mark">PH</span><div><strong>Project Hub</strong><small>One hub · Multiple workspaces</small></div></div>
+        <nav className="main-nav" aria-label="Main navigation">
+          <button className={activeView === "dashboard" ? "nav-button active" : "nav-button"} onClick={() => setActiveView("dashboard")}>Projects</button>
+          <button className={activeView === "settings" ? "nav-button active" : "nav-button"} onClick={() => setActiveView("settings")}>Settings</button>
+          <button className={activeView === "about" ? "nav-button active" : "nav-button"} onClick={() => setActiveView("about")}>About</button>
+        </nav>
         <div className="top-actions">
           <span className="local-indicator"><i /> Local workspace</span>
           <button className="primary" onClick={() => void addProject()} disabled={busy}>＋ Add project</button>
@@ -241,6 +248,7 @@ function App() {
         </div>
       </section>
 
+      {activeView === "dashboard" ? <>
       <section className="welcome">
         <div>
           <p className="eyebrow">{activeProject?.workspaceMode === "gaming" ? "GAMING WORKSPACE" : "PROJECT WORKSPACE"}</p>
@@ -327,8 +335,41 @@ function App() {
         </article>)}</div>
       }
 
+      </> : activeView === "settings" ? <SettingsPage /> : <AboutPage />}
+
       <footer><span>Project Hub · Local-first</span><span>Workspace detection and per-project mode switching are implemented; other modules are added only when functional.</span></footer>
     </main>
+  );
+}
+
+function SettingsPage() {
+  return (
+    <section className="settings-page">
+      <div className="page-heading"><p className="eyebrow">PREFERENCES</p><h1>Settings</h1><p className="muted">Configure how Project Hub works on this computer.</p></div>
+      <article className="settings-card">
+        <div className="settings-card-heading"><div><h2>Hub updates</h2><p className="muted">Keep Project Hub itself up to date.</p></div><span className="status-pill pending">Release channel setup</span></div>
+        <div className="settings-detail"><span>Update source</span><strong>Official GitHub Releases</strong></div>
+        <div className="settings-detail"><span>Installed version</span><strong>0.1.0</strong></div>
+        <p className="settings-note">The in-app updater is not enabled yet. Before it can install updates safely, the project needs a signed release channel, artifact verification, staged installation, and rollback support. No unsigned or unverified installer will be applied.</p>
+        <p className="muted">Development source updates will remain a separate workflow from updating the installed application.</p>
+      </article>
+    </section>
+  );
+}
+
+function AboutPage() {
+  return (
+    <section className="settings-page">
+      <div className="page-heading"><p className="eyebrow">PROJECT INFORMATION</p><h1>About Project Hub</h1><p className="muted">One local-first hub for multiple project workspaces.</p></div>
+      <article className="settings-card about-card">
+        <div className="about-brand"><span className="brand-mark">PH</span><div><h2>Project Hub</h2><p className="muted">Universal Project Hub</p></div></div>
+        <div className="settings-detail"><span>Version</span><strong>0.1.0</strong></div>
+        <div className="settings-detail"><span>Platform</span><strong>Windows 10/11 x64</strong></div>
+        <div className="settings-detail"><span>Architecture</span><strong>Tauri 2 · React · Rust</strong></div>
+        <div className="settings-detail"><span>Source repository</span><a href="https://github.com/sosaramosalexis/OpenCode-Project-Intelligence" target="_blank" rel="noreferrer">Open on GitHub ↗</a></div>
+        <p className="settings-note">Project registrations and workspace settings are stored locally. Your project folders remain in their original locations.</p>
+      </article>
+    </section>
   );
 }
 
