@@ -79,6 +79,20 @@ function App() {
   useEffect(() => { void refreshGit(); }, [refreshGit]);
 
 
+  async function copyText(value: string, label: string) {
+    if (!value) {
+      setNotice({ kind: "error", message: `Nothing to copy for ${label.toLowerCase()}.` });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(value);
+      setNotice({ kind: "success", message: `${label} copied to clipboard.` });
+    } catch (error) {
+      setNotice({ kind: "error", message: `Could not copy ${label.toLowerCase()}: ${String(error)}` });
+    }
+  }
+
+
   async function cloneRepository() {
     if (!cloneUrl.trim() || !cloneParent || !cloneFolder.trim()) return;
     const separator = cloneParent.includes("\\") ? "\\" : "/";
@@ -272,10 +286,10 @@ function App() {
           <div className="git-grid">
             <div className="git-card">
               <h3>Changes</h3>
-              {gitStatus.changes.length === 0 ? <p className="muted">No uncommitted changes.</p> : <ul className="git-change-list">{gitStatus.changes.map((change) => <li key={change.path}><code>{change.indexStatus}{change.worktreeStatus}</code><span>{change.path}</span></li>)}</ul>}
-              <h3>Unstaged diff</h3>
+              {gitStatus.changes.length === 0 ? <p className="muted">No uncommitted changes.</p> : <ul className="git-change-list">{gitStatus.changes.map((change) => <li key={change.path}><code>{change.indexStatus}{change.worktreeStatus}</code><span>{change.path}</span><button className="copy-button" onClick={() => void copyText(change.path, "File path")} title="Copy file path" aria-label={`Copy path for ${change.path}`}>Copy</button></li>)}</ul>}
+              <div className="git-subheading"><h3>Unstaged diff</h3><button className="copy-button" onClick={() => void copyText(gitDiff, "Unstaged diff")} disabled={!gitDiff}>Copy diff</button></div>
               <pre className="git-output">{gitDiff || "No unstaged diff."}</pre>
-              <h3>Staged diff (review before commit)</h3>
+              <div className="git-subheading"><h3>Staged diff (review before commit)</h3><button className="copy-button" onClick={() => void copyText(gitStagedDiff, "Staged diff")} disabled={!gitStagedDiff}>Copy diff</button></div>
               <pre className="git-output">{gitStagedDiff || "No staged diff."}</pre>
             </div>
             <div className="git-card">
@@ -284,11 +298,12 @@ function App() {
               <select className="branch-select" value={gitStatus.branch ?? ""} onChange={(event) => { if (window.confirm("Switch to " + event.target.value + "? Local changes must be committed first.")) void runGit("git_switch_branch", { name: event.target.value }); }} disabled={gitBusy || !gitStatus.clean}>
                 {gitBranches.map((branch) => <option key={branch} value={branch}>{branch}</option>)}
               </select>
+              <div className="branch-copy-list" aria-label="Copy branch names">{gitBranches.map((branch) => <div key={branch}><code>{branch}</code><button className="copy-button" onClick={() => void copyText(branch, "Branch name")} title={`Copy branch ${branch}`}>Copy</button></div>)}</div>
               <h3>Commit staged changes</h3>
               <textarea value={commitMessage} onChange={(event) => setCommitMessage(event.target.value)} placeholder="Commit message" rows={3} />
               <button className="primary small" disabled={gitBusy || !commitMessage.trim()} onClick={() => { if (window.confirm("Create a commit from staged changes? Review staged changes first.")) void runGit("git_commit", { message: commitMessage }).then(() => setCommitMessage("")); }}>Commit staged</button>
               <h3>Recent history</h3>
-              <ul className="git-history">{gitHistory.slice(0, 8).map((item) => <li key={item.hash}><code>{item.shortHash}</code><span>{item.subject}</span><small>{item.author} · {item.date}</small></li>)}</ul>
+              <ul className="git-history">{gitHistory.slice(0, 8).map((item) => <li key={item.hash}><code>{item.shortHash}</code><span>{item.subject}</span><small>{item.author} · {item.date}</small><button className="copy-button history-copy" onClick={() => void copyText(`Commit: ${item.hash}\nSubject: ${item.subject}\nAuthor: ${item.author}\nDate: ${item.date}`, "Commit details")} title={`Copy commit ${item.shortHash}`}>Copy</button></li>)}</ul>
             </div>
           </div>
         </>}
